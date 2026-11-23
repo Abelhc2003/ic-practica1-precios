@@ -1,4 +1,4 @@
-# Práctica 1 IC · Predicción de precios (Recuperación)
+# Práctica 1 IC · Predicción de precios 
 
 Ingeniería del Conocimiento · UCAM · Grado en Ingeniería Informática · Modalidad presencial
 
