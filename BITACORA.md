@@ -2,7 +2,7 @@
 
 Cada entrada responde a: **qué pensábamos → qué cambiamos → qué salió → qué concluimos**.
 RMSE de CV = `validar()` de `src/utils.py` (5 folds × 3 repeticiones). Menos es mejor.
-**Regla para decidir:** `comparar(antes, después)` de `src/utils.py`. Un cambio **se queda** si mejora en al menos 10 de los 15 folds; si no, es empate y no se cambia nada.
+**Regla para decidir:** `comparar(antes, después)` de `src/utils.py`. Un cambio **se queda** si mejora en al menos 2 de cada 3 folds (10 de 15); si no, es empate y no se cambia nada. Cuando las diferencias son de centésimas, se valida con `n_repeticiones=10` (50 folds).
 
 **Para apuntarse:** añade una fila con el siguiente número, tu nombre y `en curso`, y haz push antes de empezar. Al acabar, rellena el resto de columnas y añade la entrada detallada abajo.
 **Estado:** `en curso` · `✅ mejor` (es el mejor actual) · `✅` (mejoró en su momento) · `= empate` · `❌` (empeoró).
@@ -14,15 +14,17 @@ RMSE de CV = `validar()` de `src/utils.py` (5 folds × 3 repeticiones). Menos es
 | E00 | 22/11 | Abel | — | — | EDA (sin modelo) | — | — | — |
 | E01 | 22/11 | Abel | — | — | Baselines: media / lineal / RF / LightGBM | 54,29 (lineal) | — | ✅ |
 | E02 | 23/11 | Abel | A | E01 | Quitar redundantes + `log(reviews)` + `log(peso)` | 53,83 | — | ✅ |
-| E03 | 23/11 | Abel | A | E02 | Objetivo `log(price)` + smearing + `log(peso+0,5)` + splines + smearing por marca | **52,51** | _pendiente_ | ✅ mejor |
+| E03 | 23/11 | Abel | A | E02 | Objetivo `log(price)` + smearing + `log(peso+0,5)` + splines + smearing por marca | 52,51 | — | ✅ |
 | E04 | 23/11 | Abel | B, C | E03 | LightGBM (regularizado, tweedie, búsqueda) y mezcla con E03 | 53,31 · mezcla 52,49 | — | = empate |
+| E05 | 23/11 | Abel | C | E03 | Investigación a fondo: origen del 19,99, fugas, reglas ocultas, anatomía del ruido y suelo | — (suelo ≈ 52,3) | — | — |
+| E06 | 23/11 | Abel | A, B, C | E03 | `verano_promo` + `log(1 + peso)` lineal + ajuste ponderado por marca | **52,39** (52,40 con 50 folds) | _pendiente_ | ✅ mejor |
 
 ## Referencias de la web (ranking público)
 
 | Fecha | Mejor resultado | Comentario |
 |---|---|---|
-| 22/11 | 19,99 (`test2`) | Casi seguro es un envío con los precios reales. Hemos comprobado que no hay fugas en los datos: ningún producto del test está repetido en train, el `id` no da información y los residuos no siguen ningún patrón. Aun así, la meta es acercarse todo lo posible. |
-| 22/11 | 55,33 (`teste0`) | El mejor resultado de un modelo "normal". 55,38 el mejor con nombre de alumno. `tet44` (27,72) solo envió 5 ids. |
+| 22/11 | 19,99 (`test2`) | **No es alcanzable con `train.csv`** (E05). Un Random Forest evaluado sobre productos cuyo precio ya ha visto saca ≈ 21 (≈ 56 sobre productos nuevos): el 19,99 es lo que da un modelo que conoce las respuestas del test. No hay fugas entre train y test, y el suelo real de estos datos es ≈ 52,3. Además, el enunciado fija la nota máxima con los resultados de los **grupos**. |
+| 22/11 y 23/11 | 55,33 (`teste0`) | El mejor resultado de un grupo, y la referencia real (el ranking no ha cambiado entre el 22 y el 23). 55,38 el mejor con nombre de alumno; 55,81 la prueba del profesor (`test`). Es la zona de los modelos sin ajustar (E06). `tet44` (27,72) solo envió 5 ids. |
 
 ---
 
@@ -104,22 +106,70 @@ RMSE de CV = `validar()` de `src/utils.py` (5 folds × 3 repeticiones). Menos es
 **Conclusión:** E03 sigue siendo el mejor. Dos familias de modelos muy distintas llegan a la misma zona y mezclarlas no aporta: queda poca señal por sacar. Simulando un modelo perfecto con ruido normal, el RMSE no bajaría de ~47. A partir de aquí, las mejoras serán de décimas.
 **Lección:** la puntuación de `RandomizedSearchCV` es optimista. Decidimos con `validar()`.
 
+## E05 · ¿Se puede bajar mucho más? Investigación a fondo
+**Notebook:** `notebooks/E05_investigacion_a_fondo.ipynb`
+**Pregunta:** en la web hay un 19,99 y nosotros estamos en 52,5. ¿Hay algo en los datos que se nos escapa?
+
+| Qué miramos | Resultado |
+|---|---|
+| ¿De dónde sale el 19,99? | Random Forest sobre productos nuevos: 55,8. Sobre productos que **ya ha visto**: 21,0. El 19,99 es un modelo que conoce los precios del test |
+| ¿Fugas entre train y test? | Ningún producto repetido ni "casi igual"; el error no depende del `id`. El test tiene otra mezcla a propósito (más Online y Electrónica, menos Moda) |
+| ¿Queda señal en los errores? | LightGBM prediciendo el error de E03: R² = −0,008. Nada |
+| ¿Reglas ocultas? (~1.500 combinaciones de dos variables) | Solo una: **verano + promoción** (+5–6 % de precio, t ≈ 5). Con ella dentro, nada más destaca |
+| ¿Cómo es el ruido? | Normal en log, con desviación 0,21 / 0,24 / 0,31 según gama (Budget / Media / Premium), más un 0,5 % de precios disparatados (×2 a ×6, solo hacia arriba) |
+| ¿Se pueden anticipar los disparatados? | No: repartidos sin patrón, clasificador con AUC ≈ 0,6. Son 40 productos y acumulan el 24 % del error cuadrático (sin ellos, RMSE ≈ 46) |
+| Productos "gemelos" (comprobación sin modelo) | Dos productos casi idénticos difieren un 26 % de precio (mediana): lo mismo que predice el ruido medido |
+| Suelo | Error dentro de la muestra 52,06 · CV 52,48 → **el modelo perfecto sacaría ≈ 52,3** |
+
+**Conclusión:** no existe una mejora grande. Quedan, como mucho, un par de décimas. Corrige una decisión de E02: `is_promo` sola no aporta, pero combinada con la estación sí.
+**Para E06:** variable `verano_promo`; ponderar por el ruido de cada marca; validar con más repeticiones.
+
+## E06 · El modelo al límite
+**Notebook:** `notebooks/E06_modelo_al_limite.ipynb`
+**Hipótesis:** aplicar las tres ideas de E05 y comprobar que no queda nada más. Validado con 50 folds (`n_repeticiones=10`).
+
+| Paso | RMSE CV (50 folds) | Decisión |
+|---|---|---|
+| 0. E03 | 52,52 | |
+| 1. + `verano_promo` | 52,49 | 31/50 (empate por folds). Se queda: el contraste de E05 es concluyente y es una sola variable |
+| 2. Peso como `log(1 + peso)`, sin spline | 52,43 | 28/50. Se queda: es una simplificación (el efecto es una recta) y no empeora |
+| 3. Ajuste ponderado por marca (peso = 1 / varianza del error) | **52,40** | 39/50. Se queda |
+| Total E03 → E06 | 52,52 → 52,40 | 35/50. Se queda |
+
+**Lo que no ha mejorado** (todo comparado con el paso 3):
+
+| Variante | Diferencia | Veredicto |
+|---|---|---|
+| Gama (`brand_tier`) en vez de marca | 0,00 | empate: la marca solo importa por su gama |
+| Sin `material` | +0,03 | empate |
+| Añadir `is_promo` | +0,01 | empate |
+| `log(1 − descuento)` en vez de `discount` | 0,00 | empate |
+| Splines también en `discount` y `rating` | +0,03 | empate |
+| Envío y margen con fórmula cerrada, sin splines | +0,07 | empeora |
+| Splines con 3 / 8 nudos | −0,01 / +0,02 | empate / empeora |
+| Smearing y pesos por gama | +0,01 | empeora |
+| Ridge (`alpha` de 0,01 a 100) | −0,02 con 5 nudos, peor con 3 | no es robusto: se descarta |
+| GLM de Poisson · red neuronal · LightGBM | +0,09 · +0,86 · +0,90 | peores |
+| Mezcla con 10–20 % de LightGBM | −0,03 | en el filo (30–34 de 50 folds): empate, no se usa |
+
+**Conclusión:** nuevo mejor modelo, a ≈ 0,1 del suelo (52,28). Es una única regresión lineal sobre `log(price)`, guardada como `mejor_modelo()` en `src/modelos.py`. Por la vía del modelo ya no queda margen que merezca la pena.
+**En la web:** el valor absoluto depende de la muestra (entre ~47 y ~59 para el mismo modelo), pero en la misma muestra nuestro modelo queda 1,8 / 2,3 / 3,5 puntos por debajo de una regresión lineal, un LightGBM y un Random Forest sin ajustar. Si los envíos actuales (55,3–55,8) son de ese tipo, esperamos **en torno a 52–54**.
+**Submission:** `submissions/E06_regresion_log_ponderada.csv`, entrenado con todo train. _Pendiente de subir a la web._
+
 ---
 
-## Ideas pendientes por frente (borrar de aquí al hacerlas)
+## Qué queda
 
-**A · Lineales**
-- Interacciones concretas en el modelo de E03 (peso × categoría, envío × canal, margen × marca).
-- Ridge (regularización) sobre E03: con splines y one-hot hay muchos coeficientes.
-- ¿Quitar `season`, `channel`, `country`, `material`? Casi no influyen.
+1. **Subir `E06_regresion_log_ponderada.csv` a la web** (un solo envío) y apuntar aquí el RMSE.
+2. **Informe y vídeo** de cada uno. Los notebooks que hay que saber explicar: E00 (EDA), E03 (el modelo), E05 (por qué no se puede bajar más) y E06 (modelo final).
 
-**B · Boosting**
-- CatBoost / XGBoost con objetivo tweedie o gamma.
-- LightGBM que parta de la predicción de E03 (`init_score`) para aprender solo lo que falta.
+## Ideas ya probadas (para no repetirlas)
 
-**C · Productos caros y ensembles**
-- ¿Tienen algo en común los productos que cuestan 2–3 veces lo esperado?
-- Probar la mezcla con un boosting mejor si el frente B lo consigue.
+- **Interacciones** (peso × categoría, envío × canal, margen × marca…): la búsqueda de E05 las cubre todas. Solo existe verano × promoción.
+- **Quitar variables poco útiles** (`material`, `channel`…): empate o peor (E06).
+- **Ridge:** no es robusto (E06).
+- **Otros modelos:** GLM, red neuronal, LightGBM (E04, E06). En pruebas rápidas sin notebook: CatBoost (52,83 solo; su mezcla da las mismas −0,03 que LightGBM) y un LightGBM que parte de la predicción de un GLM equivalente al modelo lineal (sin mejora).
+- **Predecir los precios disparatados:** imposible con estas variables (E05).
+- **Mezclas:** −0,03 como mucho (E04, E06).
 
-**Final (todos)**
-- Reentrenar con todo `train`, generar la submission, informe y vídeo.
+Si alguien tiene una idea que **no** esté aquí, adelante: plantilla, `mejor_modelo()` como punto de partida y `comparar()` con 50 folds.
