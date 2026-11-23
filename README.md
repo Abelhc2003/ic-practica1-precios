@@ -14,8 +14,8 @@ Ingeniería del Conocimiento · UCAM · Grado en Ingeniería Informática · Mod
 
 | | RMSE |
 |---|---|
-| **Mejor modelo nuestro (CV)** | **54,29** · regresión lineal, sin feature engineering · `E01` |
-| Mejor envío nuestro en la web | — (aún no hemos enviado) |
+| **Mejor modelo nuestro (CV)** | **52,51** · regresión lineal sobre `log(price)` con splines y smearing por marca · `E03` |
+| Mejor envío nuestro en la web | — (pendiente: `submissions/E03_log_lineal_splines.csv`) |
 | Mejor de la web (22/11) | 19,99 (`test2`, casi seguro el profesor con los precios reales) |
 | Mejor modelo "normal" de la web (22/11) | 55,33 |
 | Un 5 | 57 |
@@ -64,9 +64,13 @@ docs/enunciado.pdf      enunciado de la práctica
 notebooks/
   E00_eda.ipynb         análisis exploratorio
   E01_baselines.ipynb   primeros modelos sin ajustar
+  E02_preprocesado.ipynb        variables redundantes y logs
+  E03_objetivo_log.ipynb        modelo multiplicativo (MEJOR ACTUAL)
+  E04_boosting_y_mezcla.ipynb   LightGBM y mezcla con E03
   plantilla.ipynb       copiar esta para cada experimento nuevo
   EXX_....ipynb         un notebook por experimento
-src/utils.py            cargar datos, validar(), rmse(), guardar_submission()
+src/utils.py            cargar datos, validar(), comparar(), rmse(), guardar_submission()
+src/modelos.py          crear_variables(), RegresionLog (log + smearing), Mezcla (ensemble)
 submissions/            los CSV generados (id,prediction)
 BITACORA.md             registro de experimentos
 requirements.txt        librerías necesarias
@@ -95,9 +99,9 @@ Para comprobar que funciona, ejecuta `notebooks/E01_baselines.ipynb`: la regresi
 2. **Apuntarse:** mira la tabla de `BITACORA.md`, coge el siguiente número libre y añade una fila con tu nombre y "en curso". Haz `git commit` y `git push` en ese momento, para que los demás lo vean y no repitan.
 3. **Crear el notebook:** copia `notebooks/plantilla.ipynb` como `notebooks/EXX_tema-corto.ipynb`.
 4. **Probar:** parte del pipeline del mejor modelo actual, cambia una sola cosa y mide con `validar()`.
-5. **Decidir:**
-   - Mejora más que el "±" → **se queda**: nuevo mejor.
-   - Diferencia menor que el "±" → **empate**: no se cambia nada.
+5. **Decidir** con `comparar(resultado_antes, resultado_despues)`, que compara fold a fold:
+   - Mejora en ≥ 10 de 15 folds → **se queda**: nuevo mejor.
+   - Si no → **empate**: no se cambia nada (la diferencia puede ser casualidad).
    - Empeora → **no se queda**, pero se documenta.
 6. **Documentar:** rellena la conclusión del notebook y completa tu entrada en `BITACORA.md`. Si es el nuevo mejor, actualiza también la tabla "Estado actual" de este README.
 7. **Subir:**
@@ -136,7 +140,8 @@ El experimento que voy a hacer es: <EXX>.
 
 Reglas:
 - Parte del mejor modelo actual y cambia UNA sola cosa.
-- Valida SIEMPRE con validar() de src/utils.py (no inventes otra CV).
+- Valida SIEMPRE con validar() y decide con comparar() de src/utils.py (no inventes otra CV).
+- Para el modelo actual, usa crear_variables() y RegresionLog de src/modelos.py (ver E03).
 - Código sencillo, con sklearn Pipeline, como en clase. Comentarios en español.
 - Dame el notebook siguiendo notebooks/plantilla.ipynb y el texto para la BITACORA:
   hipótesis, cambio, RMSE antes/después, conclusión y por qué.

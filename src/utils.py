@@ -66,6 +66,23 @@ def validar(modelo, X, y, n_repeticiones=3, n_folds=5):
     }
 
 
+def comparar(r_antes, r_despues):
+    """
+    Compara dos resultados de validar() fold a fold (son los mismos folds en ambos).
+
+    Regla del grupo: el cambio SE QUEDA si mejora en al menos 10 de los 15 folds.
+    Si mejora en menos, es EMPATE: la diferencia media puede ser casualidad.
+    """
+    antes, despues = np.array(r_antes["folds"]), np.array(r_despues["folds"])
+    mejoras = int((despues < antes).sum())
+    n = len(antes)
+    veredicto = "SE QUEDA" if mejoras >= round(n * 2 / 3) and r_despues["rmse"] < r_antes["rmse"] else (
+        "EMPEORA" if mejoras <= round(n / 3) else "EMPATE")
+    print(f"RMSE {r_antes['rmse']:.3f} → {r_despues['rmse']:.3f} "
+          f"(diferencia {r_despues['rmse'] - r_antes['rmse']:+.3f}) · mejora en {mejoras}/{n} folds → {veredicto}")
+    return veredicto
+
+
 def guardar_submission(ids, predicciones, nombre):
     """
     Guarda submissions/<nombre>.csv con las columnas id,prediction
