@@ -6,7 +6,7 @@ RMSE de CV = `validar()` de `src/utils.py` (5 folds × 3 repeticiones). Menos es
 **Desde E07**, para diferencias de centésimas se piden además dos cosas: que la mejora se mantenga con **folds nuevos** (`validar(..., semilla=...)` con una semilla no usada) y que el cambio **tenga sentido** (que simplifique o tenga explicación). Motivo: probando muchas variantes, la que mejor número da suele ser la que más suerte ha tenido (E07).
 
 **Para apuntarse:** añade una fila con el siguiente número, tu nombre y `en curso`, y haz push antes de empezar. Al acabar, rellena el resto de columnas y añade la entrada detallada abajo.
-**Estado:** `en curso` · `✅ mejor` (es el mejor actual) · `✅` (mejoró en su momento) · `= empate` · `❌` (empeoró).
+**Estado:** `en curso` · `✅ mejor en validación` (menor RMSE de CV; no es por fuerza el que se entrega) · `✅` (mejoró en su momento) · `= empate` · `❌` (empeoró).
 
 ## Resumen
 
@@ -21,7 +21,7 @@ RMSE de CV = `validar()` de `src/utils.py` (5 folds × 3 repeticiones). Menos es
 | E06 | 23/11 | Abel | A, B, C | E03 | `verano_promo` + `log(1 + peso)` lineal + ajuste ponderado por marca | 52,39 (52,40 con 50 folds) | — | ✅ |
 | E07 | 23/11 | Abel | A | E06 | Mapa de decisiones: 78 alternativas del modelo, una a una. Solo cambia el margen (spline → raíz) | 52,37 | — | ✅ |
 | E08 | 23/11 | Abel | B | E07 | Búsqueda de hiperparámetros en 21 familias de modelos (656 configuraciones) | la mejor de otra familia: 52,41 | — | ❌ ninguna mejora |
-| E09 | 23/11 | Abel | A, B, C | E07 | Últimos recursos (22 pruebas). Se adopta la mezcla 80 % E07 + 20 % boosting aditivo | **52,33** | no consta | ✅ mejor |
+| E09 | 23/11 | Abel | A, B, C | E07 | Últimos recursos (22 pruebas). Se adopta la mezcla 80 % E07 + 20 % boosting aditivo | **52,33** | no consta | ✅ mejor en validación (empate con E16) |
 | E10 | 23/11 | Abel | C | E09 | Pruebas de que el 19,99 y el 27,72 de la web no son modelos | — | — | — |
 | E11 | 24/11 | Guillermo | A, B, C | E09 | Reducir la varianza de estimación (5 hipótesis fijadas de antemano). El modelo no cambia | la mejor: 52,319 (E09: 52,321) | — | = empate |
 | E12 | 24/11 | Guillermo | B, C | E09 | TabICLv2 y EBM como parte de la mezcla. El modelo no cambia | 52,325 (TabICLv2) · 52,348 (EBM); E09: 52,321 | — | ❌ no baja |
