@@ -17,7 +17,7 @@ A 24/11/2026: modelo de la entrega E16 (`mezcla_e16()` en `src/formula_limpia.py
 - La web de puntuación no se usa para elegir, ajustar ni calibrar. Un único envío confirma un modelo ya decidido y lo hace el usuario a mano. No automatices envíos ni busques precios del test, fugas o predicciones ajenas (cerrado en E05 y E10).
 - Nada del fold de validación entra en el ajuste: imputación, smearing, pesos, variables elegidas, hiperparámetros y pesos de mezcla se calculan dentro de `fit` (ESL §7.10.2, p. 245).
 - No entrenes, valides ni ejecutes pruebas sin que el usuario lo pida expresamente, tampoco para comprobar cifras. Si pide documentos, explicaciones o archivos, limítate a eso; si pide mejorar el RMSE, sigue el protocolo. Pregunta antes de instalar paquetes, lanzar cálculos de más de 10 minutos o borrar algo de `resultados/`.
-- Git (pull, commit, push) solo si lo piden, y con rutas concretas, nunca `git add .`. `documentacion/` (≈ 140 MB) ya está en el repositorio privado y contiene libros y apuntes con derechos: no lo hagas público. Prevalece sobre el paso 7 de `README.md` §5.
+- Git (pull, commit, push) solo si lo piden, y con rutas concretas, nunca `git add .`. `docs/` (≈ 140 MB) ya está en el repositorio privado y contiene libros y apuntes con derechos: no lo hagas público. Prevalece sobre el paso 7 de `README.md` §5.
 - No edites `data/`, los experimentos cerrados (E00–E17) ni notebooks de otra persona.
 
 ## Comandos
@@ -114,7 +114,7 @@ Todas atacan la varianza de estimación, lo único reducible. Espera centésimas
 
 ## Documentación
 
-En `documentacion/`. No hay `pdftotext`: abre los PDF por páginas. Página del PDF = libro + 19 (ESL), + 18 (GPML), + 7 a 9 (ISLP).
+En `docs/`. No hay `pdftotext`: abre los PDF por páginas. Página del PDF = libro + 19 (ESL), + 18 (GPML), + 7 a 9 (ISLP).
 
 | Duda | Dónde |
 |---|---|

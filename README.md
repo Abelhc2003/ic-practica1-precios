@@ -82,6 +82,9 @@ Cada pocos días se miran los mejores de cada frente y se combinan. El modelo co
 data/                   train.csv (8.000 productos con precio) y test.csv (2.000 sin precio)
 docs/enunciado.pdf      enunciado de la práctica
 docs/img/               figuras de GUIA.md
+docs/1_libros/ … docs/4_validacion_y_mezclas/   libros y artículos de apoyo
+docs/Documentacion Uni/ temas de la asignatura
+docs/ENLACES.md         de dónde sale cada documento
 notebooks/
   E00_eda.ipynb         análisis exploratorio
   E01_baselines.ipynb   primeros modelos sin ajustar
