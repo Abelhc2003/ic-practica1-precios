@@ -1,0 +1,5 @@
+candidato,dif. CV observada,dif. CV en simulación (media ± sd),P(CV ≥ observada),correlación CV-verdad,mercados parecidos,dif. verdadera en ellos,mejor que E09 en ellos,mejor que E09 siempre
+A,0.055,-0.042 ± 0.070,7%,0.15,25,-0.016,0.8,0.86
+B,0.046,-0.043 ± 0.068,7%,0.03,25,-0.023,0.8,0.85
+C,0.013,-0.042 ± 0.034,5%,0.09,31,-0.025,1.0,0.99
+E16,0.008,-0.025 ± 0.035,18%,0.02,63,-0.015,0.78,0.8

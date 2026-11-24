@@ -26,7 +26,10 @@ RMSE de CV = `validar()` de `src/utils.py` (5 folds × 3 repeticiones). Menos es
 | E11 | 24/11 | Guillermo | A, B, C | E09 | Reducir la varianza de estimación (5 hipótesis fijadas de antemano). El modelo no cambia | la mejor: 52,319 (E09: 52,321) | — | = empate |
 | E12 | 24/11 | Guillermo | B, C | E09 | TabICLv2 y EBM como parte de la mezcla. El modelo no cambia | 52,325 (TabICLv2) · 52,348 (EBM); E09: 52,321 | — | ❌ no baja |
 | E13 | 24/11 | Guillermo | A, B, C | datos en bruto | Búsqueda independiente de E09: seis vías distintas desde los datos en bruto | la mejor: 52,473 (E09: 52,321) | — | ❌ ninguna mejora |
-| E14 | 24/11 | Guillermo | todos | E09 | Fuerza bruta: miles de valores, medias, mezclas y retoques, con control de suerte. El modelo no cambia | 52,308 elegida mirando (E09: 52,321) | — | = empate |
+| E14 | 24/11 | Guillermo | todos | E09 | Fuerza bruta: miles de valores, medias, mezclas y retoques, con control de suerte. El modelo no cambia | 52,308 elegida mirando (E09: 52,321) | 55,465 | = empate |
+| E15 | 24/11 | Guillermo | A, B, C | E09 | Mezclar E09 con las vías independientes de E13 (pesos fijados de antemano). El modelo no cambia | 52,332 (E09: 52,321) | — | = empate |
+| E16 | 24/11 | Guillermo | A | datos en bruto | Identificar la fórmula por verosimilitud (no por RMSE) y comparar estimadores por simulación. `mejor_modelo()` no cambia. **E16 es el modelo de la entrega** (decisión del 24/11, ver E17) | 52,343 (E09: 52,334; 50 folds) | **55,405** | = empate · **entrega** |
+| E17 | 24/11 | Guillermo | A | E16 | Elegir el modelo final con puntuación logarítmica, simulación y calibración de la CV (3 candidatos y regla fijados antes). La regla elige la fórmula sin boosting «por principio»; `mejor_modelo()` no cambia | 52,394 (E09: 52,339; 50 folds) | — | no se adopta: en euros EMPEORA, sin evidencia (t = −1,1) |
 
 ## Referencias de la web (ranking público)
 
@@ -36,6 +39,7 @@ RMSE de CV = `validar()` de `src/utils.py` (5 folds × 3 repeticiones). Menos es
 | 22/11 y 23/11 | 55,33 (`teste0`) | El mejor resultado de un grupo, y la referencia real (el ranking no ha cambiado entre el 22 y el 23). 55,38 el mejor con nombre de alumno; 55,81 la prueba `test` (un único envío del 8 de octubre). Es la zona de los modelos sin ajustar (E06). `tet44` (27,72) solo envió 5 ids. |
 | 23/11 (tarde) | 19,99 (`test2`) y 27,72 (`tet44`) | **Explicados con el registro público de la web** (pestaña "Todos los envíos", E10). `test2`: **5.235 envíos automáticos** entre el 8 y el 20 de octubre; empieza en 55,2–55,4 y baja paso a paso usando la nota que devuelve la web. Está en la modalidad online: **no aparece en el ranking Presencial**. `tet44`: su 27,72 es un fichero de 5 ids; con los 2.000 saca 55,80. |
 | 23/11 (tarde) | 55,33 (`teste0`) | Sigue siendo el mejor resultado real, en el ranking Global y en el Presencial. Un envío nuevo hoy: 56,53. |
+| 24/11 | 55,405 (E16, Guillermo) | El mejor envío del grupo; E14 sacó 55,465. La nota de los demás envíos no consta. Frente al 55,33, 0,08 de diferencia: cabe dentro del azar (dos modelos casi iguales se separan ±0,06–0,09 en 2.000 productos) |
 
 ---
 
@@ -340,6 +344,70 @@ RMSE de CV = `validar()` de `src/utils.py` (5 folds × 3 repeticiones). Menos es
 **Conclusión:** ni la mejor de 3.649, con la ventaja de haberla elegido mirando, se distingue de E09. No se adopta nada. **`mejor_modelo()` sigue siendo E09.**
 **Aviso sobre el control de suerte** (elegir con media muestra y medir en la otra: promete −0,096, da +0,182, 0/200): no son 200 pruebas independientes. Las mitades suman los mismos 8.000 productos, así que el resultado es en buena parte forzoso. No se usa como evidencia.
 
+## E15 · E09 mezclado con las vías de E13
+**Autor:** Guillermo · **Notebook:** `notebooks/E15_mezcla_vias.ipynb` · tabla en `resultados/E15_mezcla_vias.csv`
+**Hipótesis:** las vías A, B y D de E13 no comparten nada con E09; su mezcla podría compensar errores. Pesos fijados antes de ejecutar; sin usar la nota de la web.
+
+| Candidata (15 folds, semilla 42; E09 = 52,321) | RMSE | Diferencia ± EE pareado | t | Folds |
+|---|---|---|---|---|
+| G1 · 80 % E09 + 20 % media(A, B, D) | 52,332 | +0,011 ± 0,018 | −0,6 | 7/15 |
+| G2 · 60 % E09 + 40 % media(A, B, D) | 52,355 | +0,034 ± 0,036 | −0,9 | 6/15 |
+
+**Conclusión:** ninguna baja; no hubo confirmación. **`mejor_modelo()` sigue siendo E09.**
+
+## E16 · La fórmula, identificada por verosimilitud
+**Autor:** Guillermo · **Notebook:** `notebooks/E16_formula_por_verosimilitud.ipynb` · **Código:** `src/formula_limpia.py` · tablas en `resultados/E16_*.csv`
+**Idea:** el RMSE en euros está dominado por 40 precios disparatados y no distingue diferencias pequeñas. Se usan criterios que distinguen más: verosimilitud con ajuste robusto (EM), contraste de reglas ocultas con FDR y simulación.
+
+| Qué se mira | Resultado |
+|---|---|
+| Parámetros | E07 tiene 35; con 21 se explica igual (LR = 14,6 con 14 gl, p = 0,40). Sobran la marca dentro de la gama, el canal, el material y 5 de los 6 del envío |
+| Formas | Peso: log(1 + peso), máximo en c = 1 · envío: raíz con tope en ≈ 5,6 · margen: exponente 0,35, con la raíz dentro del 95 % |
+| Ruido | σ = 0,20 / 0,24 / 0,30 por gama + 1,7 % de disparatados (multiplicador típico ×2) |
+| Reglas ocultas | 5.230 contrastes: 0 con FDR del 10 %, |t| máximo 3,75. No queda ninguna |
+| ¿De qué dependen los disparatados? | Marca y material, débilmente (p ≈ 0,02 cada una entre 7 miradas): no concluyente |
+
+| 50 folds, semilla 42 · 15000 (E09 = 52,334 · 52,333) | RMSE | t | Folds |
+|---|---|---|---|
+| Fórmula limpia (21 coeficientes) | 52,433 · 52,432 | −1,5 · −1,5 | 12 · 11 de 50 |
+| Con nivel contraído por marca y material | 52,392 · 52,386 | −1,2 · −1,1 | 16 · 16 |
+| **E16 = 80 % lo anterior + 20 % boosting aditivo** | **52,343 · 52,340** | −0,3 · −0,3 | 24 · 26 → empate |
+
+**Por qué la fórmula limpia sola sale peor:** los 39 disparatados le cuestan +0,075; en los otros 7.961 productos va mejor que E07 (−0,015).
+**Simulación (8 mundos, 80 mercados en cada uno, distancia al precio medio verdadero en las X del test):** E16 queda más cerca que E09 en **8 de 8**, entre 0,004 y 0,029, incluidos los mundos que dan la razón a E07, a E09 y al boosting.
+**Transparencia:** el modelo registrado era la fórmula limpia. El nivel contraído y las mezclas se añadieron después de ver que salía peor, y se probaron 12 variantes. Los mundos simulados salen de fórmulas ajustadas a estos mismos datos.
+**Conclusión:** en validación es un **empate**, así que por la regla del grupo `mejor_modelo()` **sigue siendo E09**. E16 es una alternativa defendible: `submissions/E16_formula_limpia.csv` (cambia 0,96 € de media frente a E09). Todo esto son centésimas.
+**Semillas gastadas:** 15000–15009; simulación 900000+.
+**Rectificación (E17, 24/11):** la media de exceso de E16 en simulación incluía los mundos de boosting (7 y 8), que la puntuación logarítmica rechaza, y «8 de 8» no es una demostración. Con semillas nuevas E16 empata con E09 en el mundo 5 y pierde (+0,005) cuando los disparatados se concentran el doble; además, en los mundos 1 y 4, donde más ventaja sacaba, la CV observada casi no aparece (0–3 % de los mercados simulados).
+
+## E17 · Elegir el modelo final con un criterio que sí distingue
+**Autor:** Guillermo · **Notebook:** `notebooks/E17_modelo_final.ipynb` · **Código:** opciones nuevas en `src/formula_limpia.py` (por defecto reproduce E16) · tablas en `resultados/E17_*.csv`
+**Idea:** el RMSE en euros no ve diferencias de centésimas. Se usan tres herramientas: puntuación logarítmica (Yao et al.), simulación y calibración de la propia CV. Regla y candidatos fijados antes de ejecutar.
+**Candidatos:** A = fórmula limpia con nivel contraído, sin boosting · B = A con margen^0,4 y material contraído · C = 50 % E09 + 50 % A.
+
+| Frente a E09 | A | B | C | E16 (referencia) |
+|---|---|---|---|---|
+| Puntuación logarítmica (50 folds, semilla 18000) | +10,5 (t = 1,9) | +13,8 (3,0) | +9,9 (3,5) | +9,8 (2,3) |
+| Euros, 50 folds (E09 = 52,339) | +0,055 ± 0,051 (t = −1,1) | +0,046 ± 0,048 (−1,0) | +0,013 ± 0,025 (−0,5) | +0,008 ± 0,029 (−0,3) |
+| Folds · regla del grupo | 15/50 · EMPEORA | 15/50 · EMPEORA | 20/50 · EMPATE | 23/50 · EMPATE |
+| 20 mitades: diferencia media · ganadas | +0,046 · 8 | +0,030 · 8 | +0,001 · 9 | −0,016 · 9 |
+| Simulación: exceso medio en los mundos 1–6 (E09 = 0,098) | 0,071 | 0,073 | 0,070 | 0,081 |
+| Calibración: mercados con la CV observada en los que es mejor | 20 de 25 | 20 de 25 | 31 de 31 | 49 de 63 |
+| Mercados simulados con una CV tan mala como la real | 7 % | 7 % | 5 % | 18 % |
+| ¿Cumple la regla? | sí, «por principio» | sí | sí | — |
+
+Con las formas elegidas dentro de cada entrenamiento, A sobre E09 en puntuación logarítmica: +9,7 (t = 1,6).
+**Qué elige la regla:** A, porque los tres empatan en simulación (< 0,005) y es el más simple. Solo «por principio»: t = 1,9 < 2,4.
+**En contra:** en euros A sale peor que E09 (toda la desventaja viene de 72 disparatados, +0,059; en los otros 7.928 empata) y una CV como la observada solo aparece en el 5–7 % de los mercados simulados, ninguno en los mundos 1 y 4. Los mundos son optimistas.
+**Lo que la regla no premia:** C es la más segura (t = 3,5, empate en euros, 8 de 8 mundos sin boosting). La regla prefirió la sencillez y no se cambia a posteriori.
+**Lo más útil que sale de aquí:** en 240 mercados simulados, la diferencia de CV en euros y la verdadera tienen una correlación de 0,02 a 0,15 (± 0,13). La CV no puede elegir entre modelos que difieren en centésimas.
+**Errata declarada:** la primera ejecución contaba el mundo 10 entre los 1–6 (empieza por «1»). Se corrigió con las tablas ya vistas y antes de decidir; con la errata se elegía lo mismo. Las tablas se reproducen idénticas en tres ejecuciones. Los dos diagnósticos (disparatados y mundos) no estaban registrados.
+**Conclusión:** no hay mejora demostrada y `mejor_modelo()` **sigue siendo E09**. A queda como propuesta al grupo: `submissions/E17_modelo_final.csv` (1,43 € de diferencia media con E09). **Es el último experimento de modelo.**
+**Decisión posterior a los resultados (24/11):** se prepara también C, la media de los CSV de E09 y A (`submissions/E17_mezcla_C.csv`, sin entrenar nada), por ser la más equilibrada: empate en euros, t = 3,5 en puntuación logarítmica y 31 de 31 mercados parecidos. La regla elegía A, así que escoger C es una decisión a posteriori. `mejor_modelo()` sigue siendo E09 mientras no lo decida el grupo.
+**Decisión final (24/11):** se entrega **E16** (`submissions/E16_formula_limpia.csv`), comunicada por Guillermo y pendiente de que Abel y el resto del grupo la confirmen. Motivos: empata con E09 en validación (+0,009 ± 0,029), la parte lineal tiene 21 coeficientes en vez de 35 y se explica mejor. **Lo que hay que decir con claridad:** la regla del grupo, con un empate, no cambia el modelo; la regla de E17 elegía A; y la decisión se tomó después de conocer la nota de E16 en la web (55,405), así que no se puede afirmar que la web no influyera. Ningún parámetro se ajustó con la web. `mejor_modelo()` se queda en E09 para poder reproducir E11–E17.
+**Corrección del notebook de E17 (24/11):** decía que en la simulación se hace «la misma» validación que con los datos reales; es una repetición de 5 folds frente a diez.
+**Semillas gastadas:** 18000–18009; mitades 47000–47009; simulación 2000000+ y 5000000+.
+
 ---
 
 ## Qué queda
@@ -366,6 +434,9 @@ RMSE de CV = `validar()` de `src/utils.py` (5 folds × 3 repeticiones). Menos es
 | TabICLv2 (preentrenado) y EBM | E12 | No bajan: +0,004 y +0,026 |
 | Empezar de cero sin E09: fórmula automática, ANOVA funcional, distribución completa, redes, boosting y su media | E13 | Peores: +0,15 a +0,40 |
 | Fuerza bruta: 3.649 combinaciones de valores, medias, mezclas, potencias y recortes | E14 | La mejor −0,013 (t = 0,5), elegida mirando: empate |
+| Mezclar E09 con las vías independientes de E13 | E15 | Empate: +0,011 y +0,034 |
+| Identificar la fórmula por verosimilitud, 5.230 contrastes de reglas ocultas, simulación de estimadores | E16 | Validación: empate (+0,008). Simulación: E16 mejor en 8 de 8 mundos (0,004–0,029), matizado en E17 |
+| Puntuación logarítmica, simulación y calibración de la CV para elegir el modelo final | E17 | La regla elige la fórmula sin boosting «por principio»; en euros +0,055 ± 0,051 (EMPEORA). Sin mejora demostrada |
 | La forma de validar (más folds, folds nuevos, mitades separadas) | E07, E09 | Mismas conclusiones |
 
 **Lección de método (E07):** probando muchas variantes, la que mejor número da suele ser la que más suerte ha tenido. Un cambio solo vale si pasa la regla con 50 folds, se mantiene con folds nuevos y con datos separados, y tiene sentido.

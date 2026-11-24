@@ -29,12 +29,13 @@ Esta guía explica, sin dar nada por sabido, **qué hace el modelo, cómo se mid
 - Nuestro modelo calcula cada precio como **un precio base multiplicado por un factor por cada característica** (categoría, marca, peso, rating...).
 - Los factores no los ponemos nosotros: los aprende una **regresión lineal sobre el logaritmo del precio** con los 8.000 productos de train. El modelo final le suma un 20 % de un segundo modelo (boosting).
 - Medimos con **validación cruzada**: se entrena con una parte de train y se examina con otra que el modelo no ha visto.
-- Resultado: **RMSE 52,33**. Decir siempre el precio medio daría 78,67; los modelos sin ajustar, 54–56.
+- Resultado: **RMSE 52,34** (E16, el modelo de la entrega; empata con los 52,33 de E09). Decir siempre el precio medio daría 78,67; los modelos sin ajustar, 54–56.
+- **E16 es la misma idea que E09 con una fórmula más sencilla** (apartado 5.7). Los números de esta guía que salen de E09 son casi iguales en E16.
 - **No se puede bajar de ≈ 52,3.** El precio de cada producto tiene una parte de azar que no depende de ninguna columna, y ese azar por sí solo ya supone ese error.
 - Lo hemos comprobado de todas las formas: 78 alternativas del modelo, 656 configuraciones de 21 tipos de modelo y 22 pruebas más. Todo choca en el mismo sitio.
 - El **19,99** y el **27,72** que aparecen en la web **no son modelos**: uno se consiguió con 5.235 envíos automáticos ajustando contra la nota de la web, y el otro con un fichero de solo 5 productos.
-- El mejor resultado real de la web es **55,33**. Esperamos quedar 2 o 3 puntos por debajo.
-- Lo que queda: subir el fichero, confirmar con el profesor cómo se fija la nota máxima, el informe y el vídeo.
+- El mejor resultado real de la web es **55,33** y nuestro envío de E16 sacó **55,41**. La diferencia cabe dentro del azar (apartado 11).
+- Lo que queda: confirmar con el profesor cómo se fija la nota máxima, el informe y el vídeo.
 
 ---
 
@@ -89,7 +90,8 @@ Números de referencia:
 | Un 5 en la práctica | 57 |
 | Mejor resultado real en la web (23/11) | 55,33 |
 | Regresión lineal sin más (nuestro punto de partida) | 54,29 |
-| **Nuestro modelo final** | **52,33** |
+| **Nuestros modelos finales: E09 · E16 (el de la entrega)** | **52,33 · 52,34** |
+| E16 en la web (24/11) | 55,41 |
 | La fórmula perfecta, si existiera | ≈ 52,3 |
 
 ---
@@ -204,6 +206,53 @@ modelo = mejor_modelo().fit(crear_variables(train), train["price"])
 predicciones = modelo.predict(crear_variables(test))
 ```
 
+### 5.7 El modelo de la entrega: E16
+
+La misma idea, con una fórmula más sencilla. Cambia la parte del 80 %; el 20 % de boosting es el mismo.
+
+| | E09 | E16 |
+|---|---|---|
+| Parte lineal | 35 coeficientes | **21**: quita la marca dentro de la gama, el canal y el material, que explican lo que explicaría el azar (p = 0,40) |
+| Coste de envío | Curva (*spline*) | Raíz cuadrada con tope en 5,6 €: se frena y luego no sube más |
+| Precios disparatados | Cuentan igual que los demás | Cuentan menos al calcular los factores. Es el algoritmo **EM**: calcula lo raro que es cada producto, reajusta y repite |
+| Corrección final | *Smearing* por marca (1,02–1,06) | Por gama (1,038 · 1,047 · 1,064), más un retoque por marca y por material de entre −1 % y +1,5 %, frenado para no perseguir el azar |
+| RMSE en validación (50 folds) | 52,33 | 52,34 (diferencia +0,009 ± 0,029: empate) |
+
+La fórmula, redondeada:
+
+```
+log(precio) = 2,52 + categoría + gama + estación + país + 0,07 · (verano y en promoción)
+              + 0,56 · log(1 + peso) + 0,10 · rating + 0,063 · log(1 + reviews)
+              − 0,85 · descuento + 1,55 · raíz(margen) + 0,31 · raíz(mínimo(envío; 5,6))
+```
+
+El mismo producto **id 2476** con E16:
+
+| Paso | Factor | Va quedando |
+|---|---|---|
+| Producto medio | | 142,1 € |
+| Es de Electrónica | × 1,165 | 165,5 € |
+| Es de gama media | × 0,982 | 162,5 € |
+| Pesa 0,76 kg | × 0,946 | 153,7 € |
+| Margen 0,32 | × 1,063 | 163,5 € |
+| Descuento del 12 % | × 1,040 | 170,0 € |
+| Envío de 2,93 € | × 0,976 | 165,8 € |
+| Rating, reviews, estación, país y verano-promo | ≈ × 1,00 | 165,6 € |
+| Corrección final | × 1,051 | 174,1 € |
+| Media con el boosting, que dice 174,4 € | | **174,1 €** |
+
+Su precio real es 194 €: el mismo azar de antes.
+
+```python
+from src.utils import cargar_datos
+from src.modelos import crear_variables
+from src.formula_limpia import mezcla_e16
+
+train, test = cargar_datos()
+modelo = mezcla_e16().fit(crear_variables(train), train["price"])
+predicciones = modelo.predict(crear_variables(test))
+```
+
 ---
 
 ## 6. Cómo medimos sin tener los precios del test
@@ -256,6 +305,9 @@ La media es el **RMSE CV**, nuestra estimación de lo que saldrá en la web.
 | E12 | TabICLv2 (modelo preentrenado) y EBM en la mezcla | Dos modelos modernos que faltaban. No bajan | — |
 | E13 | Seis vías desde cero, sin usar E09 | Comprobarlo por otro camino. Ninguna baja, y una redescubre la fórmula | — |
 | E14 | 3.649 combinaciones de valores, medias y mezclas | Fuerza bruta. La mejor, −0,013: no concluyente | — |
+| E15 | E09 mezclado con las vías de E13 | Empate | — |
+| E16 | La fórmula identificada por verosimilitud, 5.230 contrastes y simulación | Ver lo que el RMSE no distingue. 21 coeficientes bastan y no hay reglas ocultas; empata con E09. **Es el modelo de la entrega** | **52,34** |
+| E17 | Elegir el modelo final con puntuación logarítmica, simulación y calibración de la validación | Decidir con algo que distinga centésimas. La regla elige la fórmula sin boosting, sin mejora demostrada | 52,39 |
 
 El salto grande es pasar de no saber nada a un modelo sencillo (de 78,7 a 54,3). El logaritmo da otro punto largo. **Todo lo demás son centésimas porque ya estamos pegados al suelo.**
 
@@ -386,18 +438,20 @@ La web tiene una pestaña pública, **"Todos los envíos"**, con el registro de 
 
 ## 11. Qué esperar en la web y qué decide la nota
 
-- **Lo que esperamos:** entre 52 y 54. El resultado exacto depende de qué 2.000 productos haya en el test (sobre todo, de cuántos precios disparatados le hayan tocado).
-- **Con qué compararlo:** con el 55,33, el mejor resultado real.
-- **Fichero que se sube:** `submissions/E09_modelo_final.csv`, una sola vez, con modalidad Presencial.
+- **Lo que esperábamos:** entre 52 y 54. **Lo que salió:** 55,41 (E16) y 55,465 (E14). El resultado depende de qué 2.000 productos haya en el test y, sobre todo, de cuántos precios disparatados le hayan tocado: el mismo modelo, en 2.000 productos de train al azar, saca entre 47 y 58.
+- **Con qué compararlo:** con el 55,33, el mejor resultado real. Nuestros 55,41 están a 0,08, dentro del azar (dos modelos casi iguales se separan ±0,06–0,09 por suerte).
+- **Fichero de la entrega:** `submissions/E16_formula_limpia.csv`.
+- **Ojo en el vídeo:** el modelo no se ajustó con la nota de la web, pero la elección entre E09 y E16 se hizo conociendo la de E16. Si se habla de ello, hay que decirlo así.
 
 **Qué decide la nota.** El enunciado dice que 57 es un 5 y que la nota máxima depende de los resultados de los grupos, pero no da la fórmula. Suponiendo que fuera una línea recta:
 
-| Si el mejor resultado que cuenta es... | Un 52,33 sería |
+| Si el mejor resultado que cuenta es... | Un 55,41 sería |
 |---|---|
-| el 19,99 de `test2` | un 5,6 |
+| el 19,99 de `test2` | un 5,2 |
+| el 55,33 | un 9,8 |
 | el nuestro | un 10 |
 
-En ninguno de los dos casos cambian nada unas centésimas más de modelo. **Lo que hay que hacer es preguntar al profesor** si `test2` y `tet44` cuentan, enseñándole lo que se ve en la pestaña "Todos los envíos".
+En ningún caso cambian casi nada unas centésimas más de modelo. **Lo que hay que hacer es preguntar al profesor** si `test2` y `tet44` cuentan, enseñándole lo que se ve en la pestaña "Todos los envíos".
 
 ---
 
@@ -411,6 +465,12 @@ Porque las características cambian el precio en porcentaje, no en euros fijos, 
 
 **¿Qué es el *smearing*?**
 La corrección que se aplica al deshacer el logaritmo, que por sí solo deja las predicciones un poco bajas. Multiplicamos por un factor de 1,02 a 1,06 según la marca.
+
+**¿Por qué entregáis E16 y no E09, si E09 saca una centésima menos?**
+Porque esa centésima no significa nada: la diferencia es +0,009 con un margen de ±0,029. E16 llega al mismo sitio con 21 coeficientes en vez de 35, los precios disparatados no le deforman los factores y se explica mejor. La elección se hizo sabiendo la nota de E16 en la web: ningún parámetro se ajustó con ella, pero no podemos decir que no influyera.
+
+**¿Qué es el algoritmo EM?**
+Una forma de ajustar el modelo cuando hay datos raros y no sabemos cuáles son. Se repiten dos pasos: se calcula, para cada producto, la probabilidad de que su precio sea disparatado; y se reajusta la regresión dando menos peso a los que probablemente lo son. No se elimina ninguno.
 
 **¿Por qué mezcláis dos modelos?**
 Porque son dos estimaciones de lo mismo que se equivocan en sitios distintos, y su media es un poco mejor. Lo comprobamos de cuatro formas, entre ellas entrenar con media muestra y evaluar en la otra media: la mezcla gana en 18 de 20.
@@ -459,7 +519,7 @@ Más productos de train no bajarían el suelo: solo afinarían los factores, que
 
 ## 14. Dónde está cada cosa
 
-Para el vídeo, los notebooks imprescindibles son E00, E03, E05, E07, E09 y E10.
+Para el vídeo, los notebooks imprescindibles son E00, E03, E05, E07, E09, E10 y E16.
 
 | Fichero | Qué tiene |
 |---|---|
@@ -476,6 +536,8 @@ Para el vídeo, los notebooks imprescindibles son E00, E03, E05, E07, E09 y E10.
 | `notebooks/E08_todas_las_familias.ipynb` | Los 21 tipos de modelo |
 | `notebooks/E09_ultimos_recursos.ipynb` | Las últimas pruebas y **el modelo final** |
 | `notebooks/E10_por_que_no_19.ipynb` | Las pruebas sobre el 19,99 y el 27,72 |
-| `notebooks/E11_…` a `E14_…` | Más búsquedas: ninguna mejora a E09 |
-| `src/modelos.py` y `src/utils.py` | El modelo y las funciones para validar |
-| `submissions/E09_modelo_final.csv` | **El fichero que se sube a la web** |
+| `notebooks/E11_…` a `E17_…` | Más búsquedas. E16 da el modelo de la entrega; ninguna mejora a E09 de forma demostrada |
+| `src/modelos.py` y `src/utils.py` | El modelo E09 y las funciones para validar |
+| `src/formula_limpia.py` | La fórmula de E16 |
+| `submissions/E16_formula_limpia.csv` | **El fichero de la entrega** |
+| `submissions/E09_modelo_final.csv` | El mejor en validación cruzada |

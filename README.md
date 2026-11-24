@@ -16,11 +16,12 @@ Ingeniería del Conocimiento · UCAM · Grado en Ingeniería Informática · Mod
 
 | | RMSE |
 |---|---|
-| **Mejor modelo nuestro (CV)** | **52,33** · 80 % regresión lineal sobre `log(price)` + 20 % boosting aditivo · `E09` · `mejor_modelo()` en `src/modelos.py` |
+| **Modelo de la entrega** | **E16** · 52,34 en CV (50 folds), empate con E09 · 80 % fórmula de 21 coeficientes + 20 % boosting aditivo · `mezcla_e16()` en `src/formula_limpia.py` · `submissions/E16_formula_limpia.csv` |
+| Mejor modelo en CV | 52,33 (50 folds) · 80 % regresión lineal sobre `log(price)` + 20 % boosting aditivo · `E09` · `mejor_modelo()` en `src/modelos.py` |
 | El mismo, con un solo modelo | 52,37 · la regresión lineal sola · `E07` · `modelo_e07()` |
 | Suelo de estos datos (modelo perfecto, E05) | ≈ 52,3 |
-| Mejor envío nuestro en la web | — (pendiente: `submissions/E09_modelo_final.csv`) |
-| Lo que esperamos en la web (E06) | en torno a 52–54 |
+| Mejor envío nuestro en la web | **55,405** (E16, 24/11) · E14: 55,465 |
+| Lo que esperábamos en la web (E06) | en torno a 52–54. Ha salido 55,4: el mismo modelo, en 2.000 productos al azar, saca entre 47 y 58 |
 | Mejor resultado real en la web (23/11) | 55,33 |
 | `test2` (19,99) y `tet44` (27,72) en la web | **no son modelos** (E10). `test2`: 5.235 envíos automáticos ajustando contra la nota de la web; no está en el ranking Presencial. `tet44`: un fichero de 5 productos; con los 2.000 saca 55,80 |
 | Un 5 | 57 |
@@ -29,7 +30,13 @@ Ingeniería del Conocimiento · UCAM · Grado en Ingeniería Informática · Mod
 
 **Actualización (24/11):** cuatro búsquedas más (E11–E14) y el modelo no cambia. Reducir la varianza (E11), TabICLv2 y EBM (E12) y empezar de cero sin E09 (E13) no lo mejoran. De 3.649 combinaciones (E14), la mejor baja 0,013 y está elegida mirando (t = 0,5): no concluyente. La fórmula automática de E13 redescubre casi la misma fórmula y `verano_promo`.
 
-**Lo que falta:** un envío a la web para confirmar, preguntar al profesor si `test2` y `tet44` cuentan para la nota máxima, y el informe y el vídeo de cada uno.
+**E15 y E16 (24/11):** mezclar E09 con las vías de E13 no mejora. E16 identifica la fórmula por verosimilitud (21 coeficientes en vez de 35; 5.230 contrastes y ninguna regla oculta): empata con E09 en validación y queda más cerca del precio verdadero en 8 de 8 mundos simulados (0,004–0,029), aunque E17 lo matiza. Es el modelo de la entrega: `submissions/E16_formula_limpia.csv`.
+
+**E17 (24/11), último experimento de modelo:** con puntuación logarítmica, simulación y calibración de la CV, la regla fijada de antemano elige la fórmula limpia sin boosting, pero solo «por principio» (t = 1,9) y en euros sale +0,055 ± 0,051. No hay mejora demostrada. Candidatos: `submissions/E17_modelo_final.csv` (A) y `submissions/E17_mezcla_C.csv` (C). La CV en euros casi no informa de cuál es mejor entre modelos que difieren en centésimas (correlación con la verdad 0,02–0,15).
+
+**Decisión (24/11):** se entrega **E16**. Empata con E09 en validación (+0,009 ± 0,029), su parte lineal tiene 21 coeficientes en vez de 35 y se explica mejor. `mejor_modelo()` sigue siendo E09 para poder reproducir los notebooks. Detalles y límites en `BITACORA.md` (E17, «Decisión final»).
+
+**Lo que falta:** que los tres confirmen E16, preguntar al profesor si `test2` y `tet44` cuentan para la nota máxima y qué envío de la web vale, y el informe y el vídeo de cada uno.
 
 **Objetivo:** el RMSE más bajo posible. La web sirve para ver cómo vamos respecto al resto: <https://ic2526p1.streamlit.app/>
 
@@ -91,10 +98,14 @@ notebooks/
   E12_tabicl_ebm.ipynb          TabICLv2 y EBM en la mezcla (no mejora; necesita librerías aparte)
   E13_vias_independientes.ipynb seis vías desde cero, sin E09 (no mejora; redescubre la fórmula)
   E14_fuerza_bruta.ipynb        3.649 combinaciones de valores, medias y mezclas (empate)
+  E15_mezcla_vias.ipynb         E09 mezclado con las vías de E13 (empate)
+  E16_formula_por_verosimilitud.ipynb  la fórmula por verosimilitud, reglas ocultas y simulación (empate en CV)
+  E17_modelo_final.ipynb        elegir el modelo final: puntuación logarítmica, simulación y calibración (sin mejora demostrada)
   plantilla.ipynb       copiar esta para cada experimento nuevo
   EXX_....ipynb         un notebook por experimento
 src/utils.py            cargar datos, validar(), comparar(), validar_mezcla(), validar_guardando(), rmse(), guardar_submission()
 src/modelos.py          crear_variables(), mejor_modelo(), modelo_e07(), boosting_aditivo(), RegresionLog (log + smearing + pesos), Mezcla
+src/formula_limpia.py   fórmula de 21 coeficientes ajustada por EM, nivel contraído y mezcla_e16() (E16 y E17; no cambia mejor_modelo())
 src/busqueda.py         búsqueda de hiperparámetros por familias (E08): espacios de búsqueda y buscar()
 resultados/             resultados guardados de los experimentos largos, para no tener que repetirlos
   busqueda/             un CSV por familia con todas las configuraciones probadas (E08)
@@ -156,6 +167,7 @@ Los resultados están generados con Python 3.13, scikit-learn 1.9, pandas 3.0, n
 - Se genera con `guardar_submission(ids, predicciones, "EXX_descripcion")`. Queda en `submissions/`.
 - Se sube en la web con el nombre de quien envía y modalidad **Presencial**.
 - El RMSE de la web se apunta en la bitácora, en la fila del experimento.
+- **Envíos hechos (24/11, Guillermo):** E14 55,465 y E16 55,405; si hubo más, hay que apuntarlos. El modelo no se ajustó con esas notas, pero la elección entre E09 y E16, empatados en validación, se hizo conociéndolas. En el informe y el vídeo hay que decirlo así.
 - **La web solo se usa para confirmar un modelo ya decidido.** Nunca para elegir entre variantes ni para ajustar predicciones con la nota que devuelve: eso es lo que hizo `test2` (5.235 envíos, E10). No es predecir, y cada envío queda registrado con nombre y hora en la pestaña pública "Todos los envíos".
 
 ---
@@ -196,7 +208,7 @@ Reglas:
 
 | Fechas | Qué |
 |---|---|
-| 23–29 nov | Confirmar en la web el resultado de E09 y preguntar al profesor por `test2`. Cada uno repasa E00–E10 hasta poder explicarlos |
+| 23–29 nov | Acordar la entrega (E16) y preguntar al profesor por `test2`. Cada uno repasa E00–E10 y E16 hasta poder explicarlos |
 | 30 nov–4 dic | Informe de cada uno (notebook con su portada). **El 4 se congela todo** |
 | 5–7 dic | Vídeo de cada uno |
 | 7–8 dic | Entrega en el Campus Virtual |

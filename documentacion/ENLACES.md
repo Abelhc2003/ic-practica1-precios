@@ -49,4 +49,4 @@ ESL e ISLP: el enlace es la página oficial; el PDF se descarga desde ella.
 
 Apuntes de la asignatura (Temas 1 a 3.4, Introducción a Streamlit y `app.py`): en el Campus Virtual.
 
-Las versiones de arXiv pueden cambiar; las páginas citadas en `CLAUDE.md` son las de los PDF descargados el 24/11/2026.
+Las versiones de arXiv pueden cambiar; las páginas citadas en los documentos del repositorio son las de los PDF descargados el 24/11/2026.

@@ -1,0 +1,3 @@
+candidata,prueba,E09,RMSE,dif,EE,t,folds,veredicto
+G1 80/20,"15 folds, semilla 42",52.321,52.332,0.0109,0.0179,-0.61,7/15,EMPATE
+G2 60/40,"15 folds, semilla 42",52.321,52.355,0.0336,0.0359,-0.94,6/15,EMPATE

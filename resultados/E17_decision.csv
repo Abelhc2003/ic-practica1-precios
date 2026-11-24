@@ -1,0 +1,4 @@
+candidato,1 punt. logarítmica,2 simulación 1-6,3 calibración ≥ 70 %,4 euros t > -2,cumple,exceso medio 1-6
+A,t = 1.86 (por principio),True,True,True,True,0.0714
+B,t = 2.98 (demostrado),True,True,True,True,0.0729
+C,t = 3.49 (demostrado),True,True,True,True,0.0704
