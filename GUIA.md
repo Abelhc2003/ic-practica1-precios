@@ -541,5 +541,5 @@ Para el vídeo, los notebooks imprescindibles son E00, E03, E05, E07, E09, E10 y
 | `src/formula_limpia.py` | La fórmula de E16 |
 | `submissions/E16_formula_limpia.csv` | **El fichero de la entrega** |
 | `submissions/E09_modelo_final.csv` | El mejor en validación cruzada |
-| `informe/` | El informe de la entrega de cada alumno (de momento, el borrador de Guillermo) |
+| `informe/` | El informe del grupo (borrador) y su CSV |
 | `docs/` | El enunciado, los temas de la asignatura, los libros y los artículos |

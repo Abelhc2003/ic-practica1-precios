@@ -135,7 +135,7 @@ Sin uso aquí: `ISLR_primera_edicion` (lo cubre ISLP), Temas 1, 1.1, 3, 3.1, 3.3
 
 - Modelo congelado el 4/12; entrega prevista el 7/12 (límite 8/12 según el README: confirmar en el Campus Virtual).
 - Por alumno: `submission_NombreAlumno.csv` (copia de la submission final, `id,prediction`, 2.000 filas); informe `.ipynb` con portada (nombre y URL del vídeo), resumen, EDA, preprocesado, modelo y validación, dificultades y mejoras; vídeo de ≤ 10 min en YouTube «oculto».
-- El enunciado pide EDA, pipeline con preprocesado, CV y ajuste de hiperparámetros: el informe debe mostrarlos todos. El borrador de Guillermo y su CSV (idéntico a `submissions/E16_formula_limpia.csv`) están en `informe/`; es autocontenido y no importa de `src/`.
+- El enunciado pide EDA, pipeline con preprocesado, CV y ajuste de hiperparámetros: el informe debe mostrarlos todos. El borrador del grupo y su CSV (idéntico a `submissions/E16_formula_limpia.csv`) están en `informe/`; es autocontenido y no importa de `src/`.
 
 ## Cómo comunicar
 

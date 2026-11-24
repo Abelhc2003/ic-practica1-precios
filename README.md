@@ -115,7 +115,7 @@ resultados/             resultados guardados de los experimentos largos, para no
   validacion/           predicciones de validación del mejor modelo de cada familia (E08, las usa E09)
 submissions/            predicciones (id,prediction) de los modelos del grupo. La de la entrega es E16_formula_limpia.csv;
                         las demás son versiones anteriores (algunos notebooks las leen para comparar)
-informe/                informe de la entrega de cada alumno (de momento, el borrador de Guillermo y su CSV, idéntico a E16)
+informe/                informe del grupo (borrador) y su CSV, idéntico a E16; cada alumno lo copia y pone su nombre
 BITACORA.md             registro de experimentos
 GUIA.md                 la práctica explicada desde cero: para estudiarla y preparar el vídeo
 requirements.txt        librerías necesarias
@@ -223,7 +223,7 @@ Reglas:
 ## 9. Entregables (según el enunciado, por cada alumno)
 
 - [ ] `submission_NombreAlumno.csv` con columnas `id,prediction` (2.000 filas)
-- [ ] Informe en notebook (`.ipynb`; el de Guillermo, en borrador, está en `informe/`) con portada (nombre + URL del vídeo), resumen, EDA, preprocesado, modelo y rendimiento en validación, dificultades y mejoras futuras
+- [ ] Informe en notebook (`.ipynb`; el borrador del grupo está en `informe/`) con portada (nombre + URL del vídeo), resumen, EDA, preprocesado, modelo y rendimiento en validación, dificultades y mejoras futuras
 - [ ] Vídeo de máx. 10 min en YouTube (oculto): EDA, preprocesado, entrenamiento y validación, resultados y generación del CSV
 
 Evaluación: 80 % RMSE en el test oculto (57 → 5; el mejor de todos los grupos → 10) · 20 % vídeo.
