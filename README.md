@@ -6,6 +6,8 @@ Ingeniería del Conocimiento · UCAM · Grado en Ingeniería Informática · Mod
 **Cómo nos evalúan:** con el RMSE (error cuadrático medio, en €) sobre 2.000 productos de test cuyo precio no conocemos. Menos es mejor.
 **Entrega:** 8 de diciembre (festivo: mejor dejarlo entregado el 7).
 
+**Si quieres entender la práctica desde cero** (qué hace el modelo, cómo se mide y por qué no se puede bajar más), empieza por [`GUIA.md`](GUIA.md).
+
 ---
 
 ## 1. Estado actual
@@ -70,6 +72,7 @@ Cada pocos días se miran los mejores de cada frente y se combinan. El modelo co
 ```
 data/                   train.csv (8.000 productos con precio) y test.csv (2.000 sin precio)
 docs/enunciado.pdf      enunciado de la práctica
+docs/img/               figuras de GUIA.md
 notebooks/
   E00_eda.ipynb         análisis exploratorio
   E01_baselines.ipynb   primeros modelos sin ajustar
@@ -92,6 +95,7 @@ resultados/             resultados guardados de los experimentos largos, para no
   validacion/           predicciones de validación del mejor modelo de cada familia (E08, las usa E09)
 submissions/            los CSV generados (id,prediction)
 BITACORA.md             registro de experimentos
+GUIA.md                 la práctica explicada desde cero: para estudiarla y preparar el vídeo
 requirements.txt        librerías necesarias
 ```
 
