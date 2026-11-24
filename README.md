@@ -116,6 +116,7 @@ resultados/             resultados guardados de los experimentos largos, para no
 submissions/            predicciones (id,prediction) de los modelos del grupo. La de la entrega es E16_formula_limpia.csv;
                         las demás son versiones anteriores (algunos notebooks las leen para comparar)
 informe/                informe del grupo (borrador) y su CSV, idéntico a E16; cada alumno lo copia y pone su nombre
+  guion_video.md        guion del vídeo para tres personas
 BITACORA.md             registro de experimentos
 GUIA.md                 la práctica explicada desde cero: para estudiarla y preparar el vídeo
 requirements.txt        librerías necesarias
