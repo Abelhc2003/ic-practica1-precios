@@ -25,6 +25,8 @@ RMSE de CV = `validar()` de `src/utils.py` (5 folds × 3 repeticiones). Menos es
 | E10 | 23/11 | Abel | C | E09 | Pruebas de que el 19,99 y el 27,72 de la web no son modelos | — | — | — |
 | E11 | 24/11 | Guillermo | A, B, C | E09 | Reducir la varianza de estimación (5 hipótesis fijadas de antemano). El modelo no cambia | la mejor: 52,319 (E09: 52,321) | — | = empate |
 | E12 | 24/11 | Guillermo | B, C | E09 | TabICLv2 y EBM como parte de la mezcla. El modelo no cambia | 52,325 (TabICLv2) · 52,348 (EBM); E09: 52,321 | — | ❌ no baja |
+| E13 | 24/11 | Guillermo | A, B, C | datos en bruto | Búsqueda independiente de E09: seis vías distintas desde los datos en bruto | la mejor: 52,473 (E09: 52,321) | — | ❌ ninguna mejora |
+| E14 | 24/11 | Guillermo | todos | E09 | Fuerza bruta: miles de valores, medias, mezclas y retoques, con control de suerte. El modelo no cambia | 52,308 elegida mirando (E09: 52,321) | — | = empate |
 
 ## Referencias de la web (ranking público)
 
@@ -307,6 +309,37 @@ RMSE de CV = `validar()` de `src/utils.py` (5 folds × 3 repeticiones). Menos es
 **Para reproducirlo:** hacen falta tabicl 2.2.0, torch 2.15 (CPU) e interpret 0.7.8, que no están en `requirements.txt`. TabICLv2 tarda ≈ 55 min; sus predicciones están en `resultados/validacion/E12_tabicl_42.npz`.
 **Transparencia:** antes de fijar el diseño ya se había visto un fold exploratorio de TabICLv2 con otra configuración (57,00 frente a 56,76 de E09).
 
+## E13 · Búsqueda independiente: otras vías desde los datos en bruto
+**Autor:** Guillermo · **Notebook:** `notebooks/E13_vias_independientes.ipynb` · tabla en `resultados/E13_vias_independientes.csv`
+**Pregunta:** ¿hay otro camino que llegue más bajo? Sin usar nada de E09 (ni sus variables, ni su fórmula, ni su boosting, ni su smearing): E09 solo es la referencia. Seis vías escritas antes de ejecutar.
+
+| Vía (15 folds, semilla 42; E09 = 52,321) | RMSE | Diferencia ± EE pareado | t | Folds |
+|---|---|---|---|---|
+| A · Fórmula automática (elige entre cientos de términos, BIC) | 52,650 | +0,329 ± 0,088 | −3,7 | 0/15 |
+| B · ANOVA funcional: curvas y todas las interacciones de dos variables, contraídas por REML | 52,551 | +0,229 ± 0,070 | −3,3 | 0/15 |
+| C · Modelo de toda la distribución (ruido variable + disparatados, EM) | 52,642 | +0,321 ± 0,088 | −3,6 | 0/15 |
+| D · Comité de 20 redes neuronales | 52,719 | +0,398 ± 0,192 | −2,1 | 4/15 |
+| E · Comité de boosting (XGBoost, LightGBM, CatBoost) | 52,712 | +0,391 ± 0,148 | −2,6 | 1/15 |
+| F · Media de A–E | 52,473 | +0,152 ± 0,084 | −1,8 | 5/15 |
+
+**Conclusión:** ninguna baja de E09; no hubo confirmación. **`mejor_modelo()` sigue siendo E09.**
+**Lo más útil para el vídeo:** la vía A, partiendo de cero, redescubre casi la misma fórmula: log(peso + constante), raíz del margen, log de reviews, descuento y rating rectos y, de cientos de productos de dos variables, solo verano × promoción. Es una comprobación independiente de E03–E07.
+**Coste:** ≈ 65 min, casi todo el comité de boosting.
+
+## E14 · Fuerza bruta: miles de combinaciones
+**Autor:** Guillermo · **Notebook:** `notebooks/E14_fuerza_bruta.ipynb` · tablas en `resultados/E14_*.csv`
+**Pregunta:** probando miles de valores, medias, mezclas y retoques, ¿baja algo de verdad? **3.649 combinaciones:** 150 versiones del lineal y su media, mezclas de dos y tres con las 21 familias de E08 y TabICLv2, escalas, potencias y recortes.
+
+| Candidata (15 folds, semilla 42; E09 = 52,321) | RMSE | Diferencia ± EE pareado | t |
+|---|---|---|---|
+| La mejor de 3.649, elegida mirando: 80 % E09 + 10 % LightGBM en euros + 10 % red neuronal | 52,308 | −0,013 ± 0,027 | 0,5 |
+| F1 (fija) · 80 % media de 150 lineales + 20 % boosting | 52,333 | +0,011 ± 0,012 | −0,9 |
+| F2 (fija) · 70 % E07 + 10 % boosting + 10 % XGBoost aditivo + 10 % TabICLv2 | 52,318 | −0,003 ± 0,013 | 0,2 |
+| F3 (fija) · 60 % media de 150 + 40 % media de los 22 del banco | 52,352 | +0,031 ± 0,037 | −0,8 |
+
+**Conclusión:** ni la mejor de 3.649, con la ventaja de haberla elegido mirando, se distingue de E09. No se adopta nada. **`mejor_modelo()` sigue siendo E09.**
+**Aviso sobre el control de suerte** (elegir con media muestra y medir en la otra: promete −0,096, da +0,182, 0/200): no son 200 pruebas independientes. Las mitades suman los mismos 8.000 productos, así que el resultado es en buena parte forzoso. No se usa como evidencia.
+
 ---
 
 ## Qué queda
@@ -331,6 +364,8 @@ RMSE de CV = `validar()` de `src/utils.py` (5 folds × 3 repeticiones). Menos es
 | Fugas, ids, duplicados, reglas ocultas | E05 | Solo verano × promoción |
 | Reducir la varianza: media de semillas del boosting, splines penalizados, contracción por grupos, nivel suave | E11 | Empate o peor |
 | TabICLv2 (preentrenado) y EBM | E12 | No bajan: +0,004 y +0,026 |
+| Empezar de cero sin E09: fórmula automática, ANOVA funcional, distribución completa, redes, boosting y su media | E13 | Peores: +0,15 a +0,40 |
+| Fuerza bruta: 3.649 combinaciones de valores, medias, mezclas, potencias y recortes | E14 | La mejor −0,013 (t = 0,5), elegida mirando: empate |
 | La forma de validar (más folds, folds nuevos, mitades separadas) | E07, E09 | Mismas conclusiones |
 
 **Lección de método (E07):** probando muchas variantes, la que mejor número da suele ser la que más suerte ha tenido. Un cambio solo vale si pasa la regla con 50 folds, se mantiene con folds nuevos y con datos separados, y tiene sentido.

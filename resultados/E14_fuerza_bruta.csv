@@ -1,0 +1,5 @@
+candidata,RMSE,dif. con E09,EE,t
+F1: 80 % media de 150 lineales + 20 % boosting,52.333,0.0112,0.0122,-0.91
+F2: 70 % E07 + 10 % boosting + 10 % xgboost_aditivo + 10 % TabICLv2,52.318,-0.0029,0.0127,0.23
+F3: 60 % media de 150 + 40 % media de los 22 del banco,52.352,0.0311,0.0373,-0.83
+(elegida mirando) 0.80 E09 + 0.10 lightgbm_euros + 0.10 red_neuronal,52.308,-0.0132,0.0273,0.48

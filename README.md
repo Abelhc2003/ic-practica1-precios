@@ -27,6 +27,8 @@ Ingeniería del Conocimiento · UCAM · Grado en Ingeniería Informática · Mod
 
 **Situación (23/11):** está probado todo lo que se puede cambiar: cada decisión del modelo (E07, 78 alternativas), el resto de modelos (E08, 656 configuraciones de 21 familias) y lo demás (E09, 22 pruebas). Lo único que mejora es mezclar la regresión lineal con un boosting aditivo, y son 4 centésimas. El modelo está en el suelo de los datos: lo que queda es ruido.
 
+**Actualización (24/11):** cuatro búsquedas más (E11–E14) y el modelo no cambia. Reducir la varianza (E11), TabICLv2 y EBM (E12) y empezar de cero sin E09 (E13) no lo mejoran. De 3.649 combinaciones (E14), la mejor baja 0,013 y está elegida mirando (t = 0,5): no concluyente. La fórmula automática de E13 redescubre casi la misma fórmula y `verano_promo`.
+
 **Lo que falta:** un envío a la web para confirmar, preguntar al profesor si `test2` y `tet44` cuentan para la nota máxima, y el informe y el vídeo de cada uno.
 
 **Objetivo:** el RMSE más bajo posible. La web sirve para ver cómo vamos respecto al resto: <https://ic2526p1.streamlit.app/>
@@ -85,6 +87,10 @@ notebooks/
   E08_todas_las_familias.ipynb  búsqueda de hiperparámetros en 21 familias de modelos
   E09_ultimos_recursos.ipynb    mezclas, precios disparatados, calibración... (MEJOR ACTUAL) y submission final
   E10_por_que_no_19.ipynb       pruebas de que el 19,99 y el 27,72 de la web no son modelos
+  E11_reducir_varianza.ipynb    semillas, splines penalizados, contracción por grupos y nivel suave (no mejora)
+  E12_tabicl_ebm.ipynb          TabICLv2 y EBM en la mezcla (no mejora; necesita librerías aparte)
+  E13_vias_independientes.ipynb seis vías desde cero, sin E09 (no mejora; redescubre la fórmula)
+  E14_fuerza_bruta.ipynb        3.649 combinaciones de valores, medias y mezclas (empate)
   plantilla.ipynb       copiar esta para cada experimento nuevo
   EXX_....ipynb         un notebook por experimento
 src/utils.py            cargar datos, validar(), comparar(), validar_mezcla(), validar_guardando(), rmse(), guardar_submission()

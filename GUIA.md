@@ -252,6 +252,10 @@ La media es el **RMSE CV**, nuestra estimación de lo que saldrá en la web.
 | E08 | 656 configuraciones de 21 tipos de modelo | Comprobar que no hay un modelo mejor. Ninguno lo es | — |
 | E09 | 22 pruebas más; mezcla con boosting | Lo que no es "cambiar el modelo". Solo mejora la mezcla | **52,33** |
 | E10 | Pruebas sobre el 19,99 y el 27,72 | Entender los dos números raros de la web | — |
+| E11 | Cinco formas de estimar mejor los coeficientes | Ver si quedaba error de estimación por quitar. No | — |
+| E12 | TabICLv2 (modelo preentrenado) y EBM en la mezcla | Dos modelos modernos que faltaban. No bajan | — |
+| E13 | Seis vías desde cero, sin usar E09 | Comprobarlo por otro camino. Ninguna baja, y una redescubre la fórmula | — |
+| E14 | 3.649 combinaciones de valores, medias y mezclas | Fuerza bruta. La mejor, −0,013: no concluyente | — |
 
 El salto grande es pasar de no saber nada a un modelo sencillo (de 78,7 a 54,3). El logaritmo da otro punto largo. **Todo lo demás son centésimas porque ya estamos pegados al suelo.**
 
@@ -472,5 +476,6 @@ Para el vídeo, los notebooks imprescindibles son E00, E03, E05, E07, E09 y E10.
 | `notebooks/E08_todas_las_familias.ipynb` | Los 21 tipos de modelo |
 | `notebooks/E09_ultimos_recursos.ipynb` | Las últimas pruebas y **el modelo final** |
 | `notebooks/E10_por_que_no_19.ipynb` | Las pruebas sobre el 19,99 y el 27,72 |
+| `notebooks/E11_…` a `E14_…` | Más búsquedas: ninguna mejora a E09 |
 | `src/modelos.py` y `src/utils.py` | El modelo y las funciones para validar |
 | `submissions/E09_modelo_final.csv` | **El fichero que se sube a la web** |

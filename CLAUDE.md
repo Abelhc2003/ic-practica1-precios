@@ -17,8 +17,8 @@ A 24/11/2026: mejor modelo 52,33 en CV (E09) y suelo ≈ 52,3 (E05). El estado v
 - La web de puntuación no se usa para elegir, ajustar ni calibrar. Un único envío confirma un modelo ya decidido y lo hace el usuario a mano. No automatices envíos ni busques precios del test, fugas o predicciones ajenas (cerrado en E05 y E10).
 - Nada del fold de validación entra en el ajuste: imputación, smearing, pesos, variables elegidas, hiperparámetros y pesos de mezcla se calculan dentro de `fit` (ESL §7.10.2, p. 245).
 - No entrenes, valides ni ejecutes pruebas sin que el usuario lo pida expresamente, tampoco para comprobar cifras. Si pide documentos, explicaciones o archivos, limítate a eso; si pide mejorar el RMSE, sigue el protocolo. Pregunta antes de instalar paquetes, lanzar cálculos de más de 10 minutos o borrar algo de `resultados/`.
-- Git (pull, commit, push) solo si lo piden, y con rutas concretas, nunca `git add .`: `documentacion/` pesa ≈ 140 MB y contiene libros y apuntes con derechos. Prevalece sobre el paso 7 de `README.md` §5.
-- No edites `data/`, los experimentos cerrados (E00–E12) ni notebooks de otra persona.
+- Git (pull, commit, push) solo si lo piden, y con rutas concretas, nunca `git add .`. `documentacion/` (≈ 140 MB) ya está en el repositorio privado y contiene libros y apuntes con derechos: no lo hagas público. Prevalece sobre el paso 7 de `README.md` §5.
+- No edites `data/`, los experimentos cerrados (E00–E14) ni notebooks de otra persona.
 
 ## Comandos
 
@@ -71,7 +71,7 @@ Flujo: `cargar_datos()` → `crear_variables()` (igual en train y test) → `Reg
 ## Protocolo de experimentos
 
 1. Lee `README.md` §1, `BITACORA.md` y `resultados/E07_mapa_de_decisiones.csv`. Si la idea ya está, explica qué cambia o déjala.
-2. Regístrala antes de ejecutar: copia `notebooks/plantilla.ipynb` a `notebooks/EXX_tema.ipynb` (siguiente libre: E13) y anota una fila «en curso» en `BITACORA.md`. Escribe hipótesis, mecanismo (¿reduce sesgo o varianza?), diseño, semillas, coste y criterio de descarte.
+2. Regístrala antes de ejecutar: copia `notebooks/plantilla.ipynb` a `notebooks/EXX_tema.ipynb` (siguiente libre: E15) y anota una fila «en curso» en `BITACORA.md`. Escribe hipótesis, mecanismo (¿reduce sesgo o varianza?), diseño, semillas, coste y criterio de descarte.
 3. Cambia una sola cosa respecto a `mejor_modelo()` (o `modelo_e07()` si tocas el lineal).
 4. Criba con 15 folds (semilla 42). Si no baja, se descarta y se documenta.
 5. Confirma con la regla del grupo (`comparar()`: 2 de cada 3 folds), 50 folds, semilla sin usar, 20 mitades separadas como en E09 y el t pareado:
@@ -107,7 +107,7 @@ Todas atacan la varianza de estimación, lo único reducible. Espera centésimas
 | H6 | Promedio de los que sobrevivan | Máximo 4 modelos; pesos iguales o ≥ 0 que sumen 1. El stacking de 22 sin restringir la suma dio +0,05 | ESL §8.8, p. 290; Yao et al. §4.2, p. 27 |
 | H7 | BART o proceso gaussiano aditivo | Solo si H3 o H4 dan señal; pocos hiperparámetros | ISLP §8.2.4, p. 350; GPML §4.2.4, p. 95; Cawley y Talbot p. 2092 |
 
-- Cerradas en E11 sin mejora: H2 (10 semillas), H3, H4 y H5; H6 y H7 no aplican. H1 (+0,004) y EBM (+0,026), descartadas en E12: la cola está agotada; no pruebes más variantes salvo petición expresa.
+- Cerradas en E11 sin mejora: H2 (10 semillas), H3, H4 y H5; H6 y H7 no aplican. H1 (+0,004) y EBM (+0,026), descartadas en E12: la cola está agotada. E13 empezó de cero sin E09 y tampoco baja (52,47). E14 probó 3.649 combinaciones: la mejor −0,013 (t = 0,5); no pruebes más variantes salvo petición expresa.
 - H1: `tabicl` (BSD-3), `torch` e `interpret` no están en `requirements.txt`: pide permiso y usa un entorno aparte. Pregunta al grupo si quiere depender de un modelo preentrenado que habrá que explicar.
 - Fuera de la cola: GLM robustos y mezclas de ruido (Huber, quitar y recortar no hacen nada), redes tipo RealMLP, TabM o NODE-GAM (sin GPU; el MLP saca 52,82 solo y −0,011 en mezcla) y TabPFN-2.5 (licencia no comercial) salvo que H1 funcione.
 
