@@ -172,7 +172,7 @@ Los resultados están generados con Python 3.13, scikit-learn 1.9, pandas 3.0, n
 - Se genera con `guardar_submission(ids, predicciones, "EXX_descripcion")`. Queda en `submissions/`.
 - Se sube en la web con el nombre de quien envía y modalidad **Presencial**.
 - El RMSE de la web se apunta en la bitácora, en la fila del experimento.
-- **Envíos hechos (24/11, Guillermo):** E14 55,465 y E16 55,405; si hubo más, hay que apuntarlos. El modelo no se ajustó con esas notas, pero la elección entre E09 y E16, empatados en validación, se hizo conociéndolas. En el informe y el vídeo hay que decirlo así.
+- **Envíos hechos (24/11, Guillermo):** E14 55,465 y E16 55,405. No consta ninguno más. El modelo no se ajustó con esas notas, pero la elección entre E09 y E16, empatados en validación, se hizo conociéndolas. En el informe y el vídeo hay que decirlo así.
 - **La web solo se usa para confirmar un modelo ya decidido.** Nunca para elegir entre variantes ni para ajustar predicciones con la nota que devuelve: eso es lo que hizo `test2` (5.235 envíos, E10). No es predecir, y cada envío queda registrado con nombre y hora en la pestaña pública "Todos los envíos".
 
 ---

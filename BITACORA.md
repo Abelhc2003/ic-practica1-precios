@@ -39,7 +39,7 @@ RMSE de CV = `validar()` de `src/utils.py` (5 folds × 3 repeticiones). Menos es
 | 22/11 y 23/11 | 55,33 (`teste0`) | El mejor resultado de un grupo, y la referencia real (el ranking no ha cambiado entre el 22 y el 23). 55,38 el mejor con nombre de alumno; 55,81 la prueba `test` (un único envío del 8 de octubre). Es la zona de los modelos sin ajustar (E06). `tet44` (27,72) solo envió 5 ids. |
 | 23/11 (tarde) | 19,99 (`test2`) y 27,72 (`tet44`) | **Explicados con el registro público de la web** (pestaña "Todos los envíos", E10). `test2`: **5.235 envíos automáticos** entre el 8 y el 20 de octubre; empieza en 55,2–55,4 y baja paso a paso usando la nota que devuelve la web. Está en la modalidad online: **no aparece en el ranking Presencial**. `tet44`: su 27,72 es un fichero de 5 ids; con los 2.000 saca 55,80. |
 | 23/11 (tarde) | 55,33 (`teste0`) | Sigue siendo el mejor resultado real, en el ranking Global y en el Presencial. Un envío nuevo hoy: 56,53. |
-| 24/11 | 55,405 (E16, Guillermo) | El mejor envío del grupo; E14 sacó 55,465. La nota de los demás envíos no consta. Frente al 55,33, 0,08 de diferencia: cabe dentro del azar (dos modelos casi iguales se separan ±0,06–0,09 en 2.000 productos) |
+| 24/11 | 55,405 (E16, Guillermo) | El mejor envío del grupo; E14 sacó 55,465. No consta ningún envío más de Guillermo. Frente al 55,33, 0,08 de diferencia: cabe dentro del azar (dos modelos casi iguales se separan ±0,06–0,09 en 2.000 productos) |
 
 ---
 
