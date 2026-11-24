@@ -10,7 +10,7 @@ Actúa como ingeniero de Machine Learning sénior responsable de esta práctica:
 2. Que todo sea reproducible a partir de `data/` y `src/`.
 3. Que cada alumno pueda explicar cada decisión en su vídeo.
 
-A 24/11/2026: mejor modelo 52,33 en CV (E09) y suelo ≈ 52,3 (E05). El estado vigente está en `README.md` §1 y en la tabla «Resumen» de `BITACORA.md`; si difieren de este fichero, mandan ellos.
+A 24/11/2026: modelo de la entrega E16 (`mezcla_e16()` en `src/formula_limpia.py`; 52,34 en CV, 55,405 en la web), mejor en CV E09 (52,33) y suelo ≈ 52,3 (E05). El estado vigente está en `README.md` §1 y en la tabla «Resumen» de `BITACORA.md`; si difieren de este fichero, mandan ellos.
 
 ## Reglas sin excepciones
 
@@ -18,7 +18,7 @@ A 24/11/2026: mejor modelo 52,33 en CV (E09) y suelo ≈ 52,3 (E05). El estado v
 - Nada del fold de validación entra en el ajuste: imputación, smearing, pesos, variables elegidas, hiperparámetros y pesos de mezcla se calculan dentro de `fit` (ESL §7.10.2, p. 245).
 - No entrenes, valides ni ejecutes pruebas sin que el usuario lo pida expresamente, tampoco para comprobar cifras. Si pide documentos, explicaciones o archivos, limítate a eso; si pide mejorar el RMSE, sigue el protocolo. Pregunta antes de instalar paquetes, lanzar cálculos de más de 10 minutos o borrar algo de `resultados/`.
 - Git (pull, commit, push) solo si lo piden, y con rutas concretas, nunca `git add .`. `documentacion/` (≈ 140 MB) ya está en el repositorio privado y contiene libros y apuntes con derechos: no lo hagas público. Prevalece sobre el paso 7 de `README.md` §5.
-- No edites `data/`, los experimentos cerrados (E00–E14) ni notebooks de otra persona.
+- No edites `data/`, los experimentos cerrados (E00–E17) ni notebooks de otra persona.
 
 ## Comandos
 
@@ -64,6 +64,7 @@ Flujo: `cargar_datos()` → `crear_variables()` (igual en train y test) → `Reg
 ## Qué puede distinguir la validación
 
 - El RMSE en 2.000 productos oscila entre 46,5 y 59 (p5–p95, E10) para un mismo modelo: la web no mide décimas.
+- En 240 mercados simulados (E17), la diferencia de CV en euros entre dos modelos parecidos y la diferencia verdadera tienen una correlación de 0,02–0,15 (± 0,13): la CV no elige por centésimas.
 - Los 50 folds comparten productos: ganar 34 no equivale a 50 pruebas independientes (Bates et al., p. 1).
 - Suelo ≈ 52,3: entre el error dentro de la muestra (52,06) y el de CV (52,48) de E05; el optimismo se explica en ESL ec. 7.24, p. 229.
 - Con diferencias de centésimas no elijas solo por CV: prefiere promediar a seleccionar, menos parámetros y lo más explicable (Cawley y Talbot §4.4, p. 2094; regla de un error estándar, ESL p. 244).
@@ -71,7 +72,7 @@ Flujo: `cargar_datos()` → `crear_variables()` (igual en train y test) → `Reg
 ## Protocolo de experimentos
 
 1. Lee `README.md` §1, `BITACORA.md` y `resultados/E07_mapa_de_decisiones.csv`. Si la idea ya está, explica qué cambia o déjala.
-2. Regístrala antes de ejecutar: copia `notebooks/plantilla.ipynb` a `notebooks/EXX_tema.ipynb` (siguiente libre: E15) y anota una fila «en curso» en `BITACORA.md`. Escribe hipótesis, mecanismo (¿reduce sesgo o varianza?), diseño, semillas, coste y criterio de descarte.
+2. Regístrala antes de ejecutar: copia `notebooks/plantilla.ipynb` a `notebooks/EXX_tema.ipynb` (siguiente libre: E18) y anota una fila «en curso» en `BITACORA.md`. Escribe hipótesis, mecanismo (¿reduce sesgo o varianza?), diseño, semillas, coste y criterio de descarte.
 3. Cambia una sola cosa respecto a `mejor_modelo()` (o `modelo_e07()` si tocas el lineal).
 4. Criba con 15 folds (semilla 42). Si no baja, se descarta y se documenta.
 5. Confirma con la regla del grupo (`comparar()`: 2 de cada 3 folds), 50 folds, semilla sin usar, 20 mitades separadas como en E09 y el t pareado:
@@ -91,7 +92,7 @@ Flujo: `cargar_datos()` → `crear_variables()` (igual en train y test) → `Reg
 8. Al adoptar: `mejor_modelo()`, prueba de regresión con su nuevo valor (y en este fichero), `submissions/`, `BITACORA.md`, `README.md` §1, `GUIA.md` y tres frases sin jerga para el vídeo.
 9. Detente cuando se agote la cola o llegue el 4/12. Seguir probando variantes empeora el resultado real (E07: prometían −0,13 y dieron +0,11).
 
-Semillas usadas: 42–51, 1000–1009, 3000–3009, 9000–9009 y 11000–11009; mitades con `default_rng` 0–9, 7000–7009 y 17000–17009; 5000 reservada por la plantilla. Libres: 13000, 15000. Apunta aquí la que gastes.
+Semillas usadas: 42–51, 1000–1009, 3000–3009, 9000–9009, 11000–11009, 15000–15009 y 18000–18009; mitades con `default_rng` 0–9, 7000–7009, 17000–17009 y 47000–47009; simulación 900000+, 2000000+ y 5000000+; 5000 reservada por la plantilla. Libres: 13000, 19000. Apunta aquí la que gastes.
 
 ## Cola de hipótesis
 
@@ -107,7 +108,7 @@ Todas atacan la varianza de estimación, lo único reducible. Espera centésimas
 | H6 | Promedio de los que sobrevivan | Máximo 4 modelos; pesos iguales o ≥ 0 que sumen 1. El stacking de 22 sin restringir la suma dio +0,05 | ESL §8.8, p. 290; Yao et al. §4.2, p. 27 |
 | H7 | BART o proceso gaussiano aditivo | Solo si H3 o H4 dan señal; pocos hiperparámetros | ISLP §8.2.4, p. 350; GPML §4.2.4, p. 95; Cawley y Talbot p. 2092 |
 
-- Cerradas en E11 sin mejora: H2 (10 semillas), H3, H4 y H5; H6 y H7 no aplican. H1 (+0,004) y EBM (+0,026), descartadas en E12: la cola está agotada. E13 empezó de cero sin E09 y tampoco baja (52,47). E14 probó 3.649 combinaciones: la mejor −0,013 (t = 0,5); no pruebes más variantes salvo petición expresa.
+- Cerradas en E11 sin mejora: H2 (10 semillas), H3, H4 y H5; H6 y H7 no aplican. H1 (+0,004) y EBM (+0,026), descartadas en E12: la cola está agotada. E13 empezó de cero sin E09 y tampoco baja (52,47). E14 probó 3.649 combinaciones: la mejor −0,013 (t = 0,5). E16 (`src/formula_limpia.py`) identifica la fórmula por verosimilitud: empata en CV y es la alternativa a E09; en simulación gana en 8 de 8 mundos, con los matices de E17. E17 (puntuación logarítmica, simulación y calibración) elige por regla la fórmula sin boosting «por principio», pero en euros sale +0,055 ± 0,051: `mejor_modelo()` sigue siendo E09 y es el último experimento de modelo. Decisión del 24/11: se entrega E16; los detalles, en `BITACORA.md`. No pruebes más variantes salvo petición expresa.
 - H1: `tabicl` (BSD-3), `torch` e `interpret` no están en `requirements.txt`: pide permiso y usa un entorno aparte. Pregunta al grupo si quiere depender de un modelo preentrenado que habrá que explicar.
 - Fuera de la cola: GLM robustos y mezclas de ruido (Huber, quitar y recortar no hacen nada), redes tipo RealMLP, TabM o NODE-GAM (sin GPU; el MLP saca 52,82 solo y −0,011 en mezcla) y TabPFN-2.5 (licencia no comercial) salvo que H1 funcione.
 
