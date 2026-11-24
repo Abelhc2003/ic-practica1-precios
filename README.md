@@ -20,7 +20,7 @@ Ingeniería del Conocimiento · UCAM · Grado en Ingeniería Informática · Mod
 | Mejor modelo en CV | 52,33 (50 folds) · 80 % regresión lineal sobre `log(price)` + 20 % boosting aditivo · `E09` · `mejor_modelo()` en `src/modelos.py` |
 | El mismo, con un solo modelo | 52,37 · la regresión lineal sola · `E07` · `modelo_e07()` |
 | Suelo de estos datos (modelo perfecto, E05) | ≈ 52,3 |
-| Mejor envío nuestro en la web | **55,405** (E16, 24/11) · E14: 55,465 |
+| Mejor envío nuestro en la web | **55,405** (E16, 24/11) · E09: 55,436 · E14: 55,465 |
 | Lo que esperábamos en la web (E06) | en torno a 52–54. Ha salido 55,4: el mismo modelo, en 2.000 productos al azar, saca entre 47 y 58 |
 | Mejor resultado real en la web (23/11) | 55,33 |
 | `test2` (19,99) y `tet44` (27,72) en la web | **no son modelos** (E10). `test2`: 5.235 envíos automáticos ajustando contra la nota de la web; no está en el ranking Presencial. `tet44`: un fichero de 5 productos; con los 2.000 saca 55,80 |
@@ -172,7 +172,7 @@ Los resultados están generados con Python 3.13, scikit-learn 1.9, pandas 3.0, n
 - Se genera con `guardar_submission(ids, predicciones, "EXX_descripcion")`. Queda en `submissions/`.
 - Se sube en la web con el nombre de quien envía y modalidad **Presencial**.
 - El RMSE de la web se apunta en la bitácora, en la fila del experimento.
-- **Envíos hechos (24/11, Guillermo):** E14 55,465 y E16 55,405. No consta ninguno más. El modelo no se ajustó con esas notas, pero la elección entre E09 y E16, empatados en validación, se hizo conociéndolas. En el informe y el vídeo hay que decirlo así.
+- **Envíos hechos (24/11, Guillermo):** E14 55,465, E16 55,405 y, ya elegido E16, E09 55,436. No consta ninguno más. El modelo no se ajustó con esas notas, pero la elección entre E09 y E16, empatados en validación, se hizo conociéndolas. En el informe y el vídeo hay que decirlo así.
 - **La web solo se usa para confirmar un modelo ya decidido.** Nunca para elegir entre variantes ni para ajustar predicciones con la nota que devuelve: eso es lo que hizo `test2` (5.235 envíos, E10). No es predecir, y cada envío queda registrado con nombre y hora en la pestaña pública "Todos los envíos".
 
 ---
