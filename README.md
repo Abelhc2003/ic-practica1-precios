@@ -14,15 +14,18 @@ Ingeniería del Conocimiento · UCAM · Grado en Ingeniería Informática · Mod
 
 | | RMSE |
 |---|---|
-| **Mejor modelo nuestro (CV)** | **52,39** · regresión lineal ponderada sobre `log(price)` · `E06` · `mejor_modelo()` en `src/modelos.py` |
+| **Mejor modelo nuestro (CV)** | **52,33** · 80 % regresión lineal sobre `log(price)` + 20 % boosting aditivo · `E09` · `mejor_modelo()` en `src/modelos.py` |
+| El mismo, con un solo modelo | 52,37 · la regresión lineal sola · `E07` · `modelo_e07()` |
 | Suelo de estos datos (modelo perfecto, E05) | ≈ 52,3 |
-| Mejor envío nuestro en la web | — (pendiente: `submissions/E06_regresion_log_ponderada.csv`) |
+| Mejor envío nuestro en la web | — (pendiente: `submissions/E09_modelo_final.csv`) |
 | Lo que esperamos en la web (E06) | en torno a 52–54 |
-| Mejor grupo en la web (23/11) | 55,33 |
-| `test2` en la web | 19,99 · no es alcanzable: es lo que saca un modelo que ya ha visto los precios del test (E05) |
+| Mejor resultado real en la web (23/11) | 55,33 |
+| `test2` (19,99) y `tet44` (27,72) en la web | **no son modelos** (E10). `test2`: 5.235 envíos automáticos ajustando contra la nota de la web; no está en el ranking Presencial. `tet44`: un fichero de 5 productos; con los 2.000 saca 55,80 |
 | Un 5 | 57 |
 
-**Situación (23/11):** el modelo está a ≈ 0,1 de lo mejor que permiten los datos (E05 y E06). Por la vía del modelo ya no queda margen. Lo que falta es confirmar el resultado en la web y hacer el informe y el vídeo de cada uno.
+**Situación (23/11):** está probado todo lo que se puede cambiar: cada decisión del modelo (E07, 78 alternativas), el resto de modelos (E08, 656 configuraciones de 21 familias) y lo demás (E09, 22 pruebas). Lo único que mejora es mezclar la regresión lineal con un boosting aditivo, y son 4 centésimas. El modelo está en el suelo de los datos: lo que queda es ruido.
+
+**Lo que falta:** un envío a la web para confirmar, preguntar al profesor si `test2` y `tet44` cuentan para la nota máxima, y el informe y el vídeo de cada uno.
 
 **Objetivo:** el RMSE más bajo posible. La web sirve para ver cómo vamos respecto al resto: <https://ic2526p1.streamlit.app/>
 
@@ -58,7 +61,7 @@ EXX final = lo que ha funcionado, limpio → submission + informe
 
 Cada pocos días se miran los mejores de cada frente y se combinan. El modelo combinado es el que se sube a la web.
 
-> **Actualización (23/11):** E05 demuestra que no queda una mejora grande por encontrar, y E06 deja el modelo a ≈ 0,1 del suelo. Los frentes ya no tienen recorrido como búsqueda. Lo útil ahora es que cada uno repase E03, E05 y E06 (hay que explicarlos en el vídeo). Quien tenga una idea que no esté en "Ideas ya probadas" de la bitácora, puede intentarla.
+> **Actualización (23/11):** E05 demuestra que no queda una mejora grande por encontrar, y E07–E09 recorren todo lo que se podía cambiar. Los frentes ya no tienen recorrido como búsqueda. Lo útil ahora es que cada uno repase E03, E05, E07, E09 y E10 (hay que explicarlos en el vídeo). Quien tenga una idea que no esté en el "Mapa de lo probado" de la bitácora, puede intentarla.
 
 ---
 
@@ -73,12 +76,20 @@ notebooks/
   E02_preprocesado.ipynb        variables redundantes y logs
   E03_objetivo_log.ipynb        modelo multiplicativo: la base del modelo final
   E04_boosting_y_mezcla.ipynb   LightGBM y mezcla con E03
-  E05_investigacion_a_fondo.ipynb   por qué no se puede bajar mucho más (ruido, suelo, el 19,99)
-  E06_modelo_al_limite.ipynb    modelo final (MEJOR ACTUAL) y submission
+  E05_investigacion_a_fondo.ipynb   por qué no se puede bajar mucho más (ruido, suelo)
+  E06_modelo_al_limite.ipynb    variable verano_promo y ajuste ponderado
+  E07_mapa_de_decisiones.ipynb  todas las alternativas del modelo, una a una (mejor modelo individual)
+  E08_todas_las_familias.ipynb  búsqueda de hiperparámetros en 21 familias de modelos
+  E09_ultimos_recursos.ipynb    mezclas, precios disparatados, calibración... (MEJOR ACTUAL) y submission final
+  E10_por_que_no_19.ipynb       pruebas de que el 19,99 y el 27,72 de la web no son modelos
   plantilla.ipynb       copiar esta para cada experimento nuevo
   EXX_....ipynb         un notebook por experimento
-src/utils.py            cargar datos, validar(), comparar(), validar_mezcla(), rmse(), guardar_submission()
-src/modelos.py          crear_variables(), mejor_modelo(), RegresionLog (log + smearing + pesos), Mezcla (ensemble)
+src/utils.py            cargar datos, validar(), comparar(), validar_mezcla(), validar_guardando(), rmse(), guardar_submission()
+src/modelos.py          crear_variables(), mejor_modelo(), modelo_e07(), boosting_aditivo(), RegresionLog (log + smearing + pesos), Mezcla
+src/busqueda.py         búsqueda de hiperparámetros por familias (E08): espacios de búsqueda y buscar()
+resultados/             resultados guardados de los experimentos largos, para no tener que repetirlos
+  busqueda/             un CSV por familia con todas las configuraciones probadas (E08)
+  validacion/           predicciones de validación del mejor modelo de cada familia (E08, las usa E09)
 submissions/            los CSV generados (id,prediction)
 BITACORA.md             registro de experimentos
 requirements.txt        librerías necesarias
@@ -99,6 +110,10 @@ jupyter notebook                 # o abrir la carpeta en VS Code
 
 Para comprobar que funciona, ejecuta `notebooks/E01_baselines.ipynb`: la regresión lineal debe salir 54,288.
 
+E08 y E09 leen resultados ya calculados de `resultados/` (la búsqueda de E08 tarda unas 3 horas). Para repetir un cálculo, basta con borrar su fichero.
+
+Los resultados están generados con Python 3.13, scikit-learn 1.9, pandas 3.0, numpy 2.5, lightgbm 4.7, xgboost 3.4 y catboost 1.2. Con otras versiones, los números de los modelos de boosting pueden cambiar en la tercera cifra decimal.
+
 ---
 
 ## 5. Ciclo de un experimento (paso a paso)
@@ -106,16 +121,17 @@ Para comprobar que funciona, ejecuta `notebooks/E01_baselines.ipynb`: la regresi
 1. **Actualizar:** `git pull`
 2. **Apuntarse:** mira la tabla de `BITACORA.md`, coge el siguiente número libre y añade una fila con tu nombre y "en curso". Haz `git commit` y `git push` en ese momento, para que los demás lo vean y no repitan.
 3. **Crear el notebook:** copia `notebooks/plantilla.ipynb` como `notebooks/EXX_tema-corto.ipynb`.
-4. **Probar:** parte de `mejor_modelo()` (`src/modelos.py`), cambia una sola cosa y mide con `validar()`. Si la diferencia es de centésimas, usa `n_repeticiones=10`.
+4. **Probar:** parte de `mejor_modelo()` (`src/modelos.py`; o de `modelo_e07()` si el cambio es en la regresión lineal), cambia una sola cosa y mide con `validar()`. Si la diferencia es de centésimas, usa `n_repeticiones=10`.
 5. **Decidir** con `comparar(resultado_antes, resultado_despues)`, que compara fold a fold:
    - Mejora en 2 de cada 3 folds (10 de 15) → **se queda**: nuevo mejor.
    - Si no → **empate**: no se cambia nada (la diferencia puede ser casualidad).
    - Empeora → **no se queda**, pero se documenta.
+   - Si la mejora es de centésimas, además tiene que mantenerse con **folds nuevos** (`validar(..., semilla=5000)`, una semilla sin usar), con **datos separados** (entrenar con media muestra y evaluar en la otra, como en E09) y **tener sentido**. Probando muchas variantes, la que mejor número da suele ser la que más suerte ha tenido (E07).
 6. **Documentar:** rellena la conclusión del notebook y completa tu entrada en `BITACORA.md`. Si es el nuevo mejor, actualiza también la tabla "Estado actual" de este README.
 7. **Subir:**
    ```bash
    git add .
-   git commit -m "E07: descripción corta del cambio (RMSE)"
+   git commit -m "E11: descripción corta del cambio (RMSE)"
    git push
    ```
 8. **Avisar al grupo** si hay un nuevo mejor, para que los demás partan de él.
@@ -130,6 +146,7 @@ Para comprobar que funciona, ejecuta `notebooks/E01_baselines.ipynb`: la regresi
 - Se genera con `guardar_submission(ids, predicciones, "EXX_descripcion")`. Queda en `submissions/`.
 - Se sube en la web con el nombre de quien envía y modalidad **Presencial**.
 - El RMSE de la web se apunta en la bitácora, en la fila del experimento.
+- **La web solo se usa para confirmar un modelo ya decidido.** Nunca para elegir entre variantes ni para ajustar predicciones con la nota que devuelve: eso es lo que hizo `test2` (5.235 envíos, E10). No es predecir, y cada envío queda registrado con nombre y hora en la pestaña pública "Todos los envíos".
 
 ---
 
@@ -149,11 +166,16 @@ El experimento que voy a hacer es: <EXX>.
 Reglas:
 - Parte del mejor modelo actual y cambia UNA sola cosa.
 - Valida SIEMPRE con validar() y decide con comparar() de src/utils.py (no inventes otra CV).
-- Para el modelo actual, usa crear_variables() y mejor_modelo() de src/modelos.py (ver E06).
+- Para el modelo actual, usa crear_variables() y mejor_modelo() de src/modelos.py (ver E07 y E09).
 - Código sencillo, con sklearn Pipeline, como en clase. Comentarios en español.
 - Dame el notebook siguiendo notebooks/plantilla.ipynb y el texto para la BITACORA:
   hipótesis, cambio, RMSE antes/después, conclusión y por qué.
 - No propongas lo que ya aparece en la BITACORA salvo que expliques qué cambia.
+- No busques un número más bajo probando variantes sin parar: E07 demuestra que así
+  empeora el resultado real. Un cambio vale si pasa la regla, aguanta con folds nuevos
+  y tiene sentido.
+- La web no se usa para ajustar nada. No intentes acercarte al 19,99 ni al 27,72:
+  no son modelos (E10).
 ```
 
 **La IA no sustituye entender lo que se hace.** Cada uno tiene que explicar en su vídeo el EDA, el preprocesado, el modelo y los resultados. Antes de subir un experimento, asegúrate de entender por qué ha mejorado o empeorado.
@@ -164,7 +186,7 @@ Reglas:
 
 | Fechas | Qué |
 |---|---|
-| 23–29 nov | Confirmar en la web el resultado de E06. Cada uno repasa E00–E06 hasta poder explicarlos |
+| 23–29 nov | Confirmar en la web el resultado de E09 y preguntar al profesor por `test2`. Cada uno repasa E00–E10 hasta poder explicarlos |
 | 30 nov–4 dic | Informe de cada uno (notebook con su portada). **El 4 se congela todo** |
 | 5–7 dic | Vídeo de cada uno |
 | 7–8 dic | Entrega en el Campus Virtual |

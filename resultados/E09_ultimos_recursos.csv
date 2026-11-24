@@ -1,0 +1,23 @@
+grupo,prueba,RMSE,diferencia,folds en que mejora (de 15),veredicto
+1. Juntar modelos,mezcla con xgboost_aditivo (peso elegido mirando),52.31856955854757,-0.046879965602244056,10,SE QUEDA
+1. Juntar modelos,stacking de los 22 modelos (pesos aprendidos en cada fold),52.41560147179508,0.05015194764526143,8,EMPATE
+1. Juntar modelos,media de 6 variantes de nuestro modelo,52.35599649788279,-0.009453026267024711,10,SE QUEDA
+1. Juntar modelos,bagging de nuestro modelo (20 remuestreos),52.38415706547187,0.018707541322051213,6,EMPATE
+1. Juntar modelos,"LightGBM (E04), media de 5 semillas",53.292279904022045,0.9268303798722286,1,EMPEORA
+1. Juntar modelos,candidata de 1.4: 80 % nuestro + 20 % boosting_aditivo(),52.321422260642464,-0.04402726350735264,8,EMPATE
+2. Precios disparatados,entrenar sin los productos a más de 3 desviaciones,52.37126088087448,0.005811356724663597,6,EMPATE
+2. Precios disparatados,entrenar sin los productos a más de 3.5 desviaciones,52.36918943590704,0.003739911757222103,6,EMPATE
+2. Precios disparatados,entrenar sin los productos a más de 4 desviaciones,52.37085221231819,0.00540268816837397,7,EMPATE
+2. Precios disparatados,recortar los precios a ±2.5 desviaciones,52.36389072235041,-0.0015588017994048187,8,EMPATE
+2. Precios disparatados,recortar los precios a ±3 desviaciones,52.363370417550364,-0.0020791065994529845,8,EMPATE
+2. Precios disparatados,recortar los precios a ±3.5 desviaciones,52.36285216880837,-0.002597355341450225,8,EMPATE
+4. Train y test,"entrenar con pesos ""tipo test"" (categoría × canal)",52.36711101387723,0.0016614897274109808,7,EMPATE
+5. Un modelo por tipo,un modelo por categoría (6),52.84486972153501,0.4794201973851955,0,EMPEORA
+5. Un modelo por tipo,un modelo por gama (3),52.5426676530283,0.17721812887848643,2,EMPEORA
+5. Un modelo por tipo,un modelo por canal (2),52.41477439225357,0.049324868103752806,4,EMPEORA
+5. Un modelo por tipo,un modelo por estación (4),52.52146038429882,0.1560108601490029,5,EMPEORA
+5. Un modelo por tipo,un modelo por país (4),52.62537904726499,0.2599295231151757,1,EMPEORA
+6. Usar el test,pseudo-etiquetas con nuestro modelo,52.365061380916394,-0.000388143233422511,8,EMPATE
+7. Encadenar modelos,nuestro modelo + boosting sobre sus errores (25 árboles),52.371790768286125,0.006341244136308433,6,EMPATE
+7. Encadenar modelos,nuestro modelo + boosting sobre sus errores (100 árboles),52.406088123559705,0.04063859940988834,2,EMPEORA
+7. Encadenar modelos,nuestro modelo + boosting sobre sus errores (400 árboles),52.526709121097326,0.16125959694750946,1,EMPEORA

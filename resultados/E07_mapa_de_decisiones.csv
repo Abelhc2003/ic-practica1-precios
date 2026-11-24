@@ -1,0 +1,79 @@
+decisión,alternativa,RMSE CV,diferencia,folds mejores,veredicto
+objetivo,"precio directo, sin log",54.268,1.869,0,EMPEORA
+objetivo,raíz cuadrada + corrección,53.06,0.66,9,EMPEORA
+objetivo,log sin corrección de smearing,52.831,0.431,3,EMPEORA
+objetivo,"log + smearing global, sin ponderar",52.468,0.068,11,EMPEORA
+objetivo,log + smearing y pesos por gama,52.412,0.012,15,EMPEORA
+objetivo,log + smearing y pesos por categoría,52.476,0.077,10,EMPEORA
+objetivo,log + corrección teórica exp(varianza/2),52.403,0.003,20,EMPATE
+objetivo,"log + smearing por marca, sin ponderar",52.428,0.029,11,EMPEORA
+quitar variable,sin category,54.735,2.336,0,EMPEORA
+quitar variable,sin brand (*),52.433,0.034,13,EMPEORA
+quitar variable,sin material,52.427,0.027,18,EMPATE
+quitar variable,sin season,52.43,0.031,22,EMPATE
+quitar variable,sin channel,52.406,0.006,17,EMPEORA
+quitar variable,sin country,52.418,0.018,15,EMPEORA
+quitar variable,sin weight_kg,65.372,12.972,0,EMPEORA
+quitar variable,sin shipping_cost,55.278,2.879,0,EMPEORA
+quitar variable,sin margin,56.13,3.73,0,EMPEORA
+quitar variable,sin discount,53.086,0.687,0,EMPEORA
+quitar variable,sin rating,53.122,0.723,0,EMPEORA
+quitar variable,sin reviews,53.263,0.864,0,EMPEORA
+quitar variable,sin verano_promo,52.425,0.026,19,EMPATE
+categóricas,gama (brand_tier) en vez de marca,52.4,0.0,26,EMPATE
+categóricas,marca y además gama,52.4,0.0,16,EMPEORA
+categóricas,material vacío → el más frecuente,52.397,-0.003,24,EMPATE
+peso,"en kg, tal cual",110.944,58.544,0,EMPEORA
+peso,log(peso),53.788,1.388,2,EMPEORA
+peso,"log(peso + 0,5)  [E03]",52.519,0.119,19,EMPATE
+peso,raíz,53.278,0.879,7,EMPEORA
+peso,spline de log(1 + peso),52.454,0.055,21,EMPATE
+envío,lineal,52.647,0.247,6,EMPEORA
+envío,log(1 + envío),52.496,0.096,5,EMPEORA
+envío,raíz,52.497,0.098,7,EMPEORA
+envío,"raíz con tope en 5,5",52.401,0.002,20,EMPATE
+envío,lineal + cuadrado,52.48,0.08,4,EMPEORA
+envío,log(1 + envío) + lineal,52.498,0.098,4,EMPEORA
+margen,lineal,52.445,0.045,17,EMPEORA
+margen,raíz,52.374,-0.026,34,SE QUEDA
+margen,"log(margen + 0,1)",52.375,-0.024,35,SE QUEDA
+margen,lineal + cuadrado,52.389,-0.011,30,EMPATE
+"descuento, rating y reviews",descuento: log(1 − descuento),52.401,0.002,25,EMPATE
+"descuento, rating y reviews",descuento: spline,52.414,0.014,27,EMPATE
+"descuento, rating y reviews",rating: spline,52.415,0.016,13,EMPEORA
+"descuento, rating y reviews",reviews: sin log,52.726,0.326,2,EMPEORA
+"descuento, rating y reviews",reviews: raíz,52.48,0.08,16,EMPEORA
+"descuento, rating y reviews",reviews: spline del log,52.42,0.021,18,EMPATE
+splines,3 nudos,52.391,-0.009,26,EMPATE
+splines,4 nudos,52.431,0.031,11,EMPEORA
+splines,6 nudos,52.418,0.019,12,EMPEORA
+splines,7 nudos,52.398,-0.002,30,EMPATE
+splines,8 nudos,52.422,0.023,15,EMPEORA
+splines,9 nudos,52.411,0.012,22,EMPATE
+splines,10 nudos,52.365,-0.034,34,SE QUEDA
+splines,12 nudos,52.376,-0.023,33,SE QUEDA
+splines,grado 1 (tramos rectos),52.415,0.016,18,EMPATE
+splines,grado 2,52.437,0.038,11,EMPEORA
+splines,nudos en los cuantiles,52.411,0.011,19,EMPATE
+promoción,is_promo en vez de verano_promo,52.43,0.03,19,EMPATE
+promoción,verano_promo + is_promo,52.404,0.005,23,EMPATE
+promoción,estación × promo completa,52.417,0.018,15,EMPEORA
+promoción,verano × descuento en vez de verano_promo,52.455,0.055,9,EMPEORA
+interacciones,peso × categoría,52.397,-0.003,28,EMPATE
+interacciones,todas las numéricas × categoría (30),52.456,0.056,17,EMPEORA
+interacciones,todas las numéricas × gama (12),52.396,-0.004,26,EMPATE
+interacciones,todas las numéricas × canal (6),52.412,0.012,22,EMPATE
+interacciones,todos los pares de numéricas (15),52.512,0.113,5,EMPEORA
+interacciones,categoría × gama,52.479,0.079,12,EMPEORA
+interacciones,categoría × canal,52.41,0.01,17,EMPEORA
+interacciones,categoría × estación,52.443,0.044,10,EMPEORA
+interacciones,gama × canal y gama × estación,52.399,-0.001,30,EMPATE
+interacciones,todas las anteriores a la vez,52.715,0.316,3,EMPEORA
+interacciones,"todas a la vez, con Lasso para elegir",52.598,0.198,7,EMPEORA
+regularización,Ridge alpha=1,52.39,-0.009,42,SE QUEDA
+regularización,Ridge alpha=10,52.381,-0.019,38,SE QUEDA
+regularización,Ridge alpha=100,52.409,0.009,20,EMPATE
+regularización,Lasso alpha=0.0001,52.379,-0.02,37,SE QUEDA
+regularización,Lasso alpha=0.0005,52.425,0.025,20,EMPATE
+regularización,Lasso alpha=0.002,52.67,0.27,5,EMPEORA
+regularización,Huber (regresión robusta),52.415,0.015,19,EMPATE

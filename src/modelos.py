@@ -4,8 +4,11 @@ Piezas reutilizables para los modelos del grupo.
 - crear_variables(): variables nuevas que salen del análisis (se aplica igual a train y test).
 - RegresionLog: entrena sobre log(price) y devuelve euros con la corrección de smearing.
 - Mezcla: media ponderada de varios modelos (ensemble sencillo).
-- mejor_modelo(): el mejor modelo actual del grupo (ahora mismo, el de E06).
-- modelo_lightgbm(): el LightGBM de E04, para quien quiera seguir probando mezclas.
+- mejor_modelo(): el mejor modelo actual del grupo (ahora mismo, la mezcla de E09).
+- modelo_e07(): la regresión lineal sobre log(price), el mejor modelo individual.
+- boosting_aditivo(): CatBoost con árboles de un corte (E08), la otra mitad de la mezcla.
+- modelo_e06(): el modelo de E06, para poder reproducir ese notebook.
+- modelo_lightgbm(): el LightGBM de E04, para poder reproducir E06, E09 y E10.
 
 Todas siguen la interfaz de sklearn (fit / predict), así que funcionan con validar().
 """
@@ -33,6 +36,8 @@ def crear_variables(df):
     # E05: única "regla oculta" encontrada: en verano, los productos en promoción
     # son un 5–6 % más caros de lo que les correspondería por su descuento.
     X["verano_promo"] = ((X["season"] == "Verano") & (X["is_promo"] == 1)).astype(int)
+    # E07: el efecto del margen se frena al crecer; con su raíz cuadrada basta una variable (sin spline).
+    X["raiz_margen"] = np.sqrt(X["margin"])
     return X
 
 
@@ -106,31 +111,74 @@ class Mezcla(BaseEstimator, RegressorMixin):
 
 
 # ---------------------------------------------------------------------------
-# Mejor modelo actual del grupo (E06). Si alguien lo mejora, se actualiza aquí.
+# Mejor modelo actual del grupo (E09). Si alguien lo mejora, se actualiza aquí.
 # Se usa sobre X = crear_variables(train).
 # ---------------------------------------------------------------------------
 
 def mejor_modelo():
     """
-    Regresión lineal ponderada sobre log(price) (E03 + E05 + E06). RMSE CV ≈ 52,40.
+    Mezcla de E09: 80 % modelo_e07() + 20 % boosting_aditivo(). RMSE CV ≈ 52,33.
 
-    - Categóricas en one-hot (sin brand_tier).
-    - rating, discount, log(reviews), log(1 + peso) y verano_promo, tal cual.
-    - shipping_cost y margin con splines (su efecto es curvo).
-    - Smearing por marca y ajuste ponderado por el ruido de cada marca.
+    Los dos son modelos aditivos sobre log(price), construidos de forma distinta
+    (uno con fórmulas suaves, otro a escalones). Sus errores no coinciden del todo
+    y la media los compensa un poco: unas 4 centésimas respecto a modelo_e07() solo.
     """
+    return Mezcla([modelo_e07(), boosting_aditivo()], pesos=[0.8, 0.2])
+
+
+def _regresion_log(numericas, con_spline):
     preprocesado = ColumnTransformer([
         ("cat", OneHotEncoder(handle_unknown="ignore"), CATEGORICAS),
-        ("num", StandardScaler(), ["rating", "discount", "log_reviews", "log1p_peso", "verano_promo"]),
-        ("spl", Pipeline([("esc", StandardScaler()), ("spl", SplineTransformer(n_knots=5))]),
-         ["shipping_cost", "margin"]),
+        ("num", StandardScaler(), numericas),
+        ("spl", Pipeline([("esc", StandardScaler()), ("spl", SplineTransformer(n_knots=5))]), con_spline),
     ])
     return RegresionLog(Pipeline([("prep", preprocesado), ("modelo", LinearRegression())]),
                         grupo="brand", ponderar=True)
 
 
+def modelo_e07():
+    """
+    Regresión lineal ponderada sobre log(price) (E03 + E05 + E06 + E07). RMSE CV ≈ 52,37.
+    Es el mejor modelo individual y el 80 % de mejor_modelo().
+
+    - Categóricas en one-hot (sin brand_tier).
+    - rating, discount, log(reviews), log(1 + peso), raíz del margen y verano_promo, tal cual.
+    - shipping_cost con spline (su efecto es curvo y se satura).
+    - Smearing por marca y ajuste ponderado por el ruido de cada marca.
+    """
+    return _regresion_log(["rating", "discount", "log_reviews", "log1p_peso", "raiz_margen", "verano_promo"],
+                          ["shipping_cost"])
+
+
+def boosting_aditivo():
+    """
+    CatBoost sobre log(price) con árboles de un solo corte (el mejor boosting de E08). RMSE CV ≈ 52,62.
+
+    Un árbol de un corte solo mira una variable, así que la suma de todos es un modelo aditivo:
+    la misma estructura que modelo_e07(), pero con las curvas hechas a escalones.
+    Los hiperparámetros son los de la mejor configuración de E08, redondeados.
+    """
+    from catboost import CatBoostRegressor  # se importa aquí para que el resto funcione sin CatBoost
+
+    preprocesado = ColumnTransformer([
+        ("cat", OneHotEncoder(handle_unknown="ignore", sparse_output=False), CATEGORICAS),
+        ("num", "passthrough", ["weight_kg", "rating", "reviews", "shipping_cost", "margin", "discount",
+                                "is_promo", "verano_promo"]),
+    ])
+    catboost = CatBoostRegressor(depth=1, iterations=1500, learning_rate=0.068, l2_leaf_reg=21, rsm=0.84,
+                                 subsample=0.89, bootstrap_type="Bernoulli", random_seed=42, thread_count=1,
+                                 verbose=0, allow_writing_files=False)
+    return RegresionLog(Pipeline([("prep", preprocesado), ("modelo", catboost)]), grupo="brand")
+
+
+def modelo_e06():
+    """El modelo de E06 (margen con spline). Se conserva para poder reproducir ese notebook."""
+    return _regresion_log(["rating", "discount", "log_reviews", "log1p_peso", "verano_promo"],
+                          ["shipping_cost", "margin"])
+
+
 def modelo_lightgbm():
-    """LightGBM con objetivo tweedie (E04). En E06 su mezcla con mejor_modelo() fue un empate."""
+    """LightGBM con objetivo tweedie (E04). En E06 su mezcla con el modelo lineal fue un empate."""
     from lightgbm import LGBMRegressor  # se importa aquí para que el resto funcione sin LightGBM
 
     preprocesado = ColumnTransformer([

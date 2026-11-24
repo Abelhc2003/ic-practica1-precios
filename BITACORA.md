@@ -3,6 +3,7 @@
 Cada entrada responde a: **qué pensábamos → qué cambiamos → qué salió → qué concluimos**.
 RMSE de CV = `validar()` de `src/utils.py` (5 folds × 3 repeticiones). Menos es mejor.
 **Regla para decidir:** `comparar(antes, después)` de `src/utils.py`. Un cambio **se queda** si mejora en al menos 2 de cada 3 folds (10 de 15); si no, es empate y no se cambia nada. Cuando las diferencias son de centésimas, se valida con `n_repeticiones=10` (50 folds).
+**Desde E07**, para diferencias de centésimas se piden además dos cosas: que la mejora se mantenga con **folds nuevos** (`validar(..., semilla=...)` con una semilla no usada) y que el cambio **tenga sentido** (que simplifique o tenga explicación). Motivo: probando muchas variantes, la que mejor número da suele ser la que más suerte ha tenido (E07).
 
 **Para apuntarse:** añade una fila con el siguiente número, tu nombre y `en curso`, y haz push antes de empezar. Al acabar, rellena el resto de columnas y añade la entrada detallada abajo.
 **Estado:** `en curso` · `✅ mejor` (es el mejor actual) · `✅` (mejoró en su momento) · `= empate` · `❌` (empeoró).
@@ -17,14 +18,20 @@ RMSE de CV = `validar()` de `src/utils.py` (5 folds × 3 repeticiones). Menos es
 | E03 | 23/11 | Abel | A | E02 | Objetivo `log(price)` + smearing + `log(peso+0,5)` + splines + smearing por marca | 52,51 | — | ✅ |
 | E04 | 23/11 | Abel | B, C | E03 | LightGBM (regularizado, tweedie, búsqueda) y mezcla con E03 | 53,31 · mezcla 52,49 | — | = empate |
 | E05 | 23/11 | Abel | C | E03 | Investigación a fondo: origen del 19,99, fugas, reglas ocultas, anatomía del ruido y suelo | — (suelo ≈ 52,3) | — | — |
-| E06 | 23/11 | Abel | A, B, C | E03 | `verano_promo` + `log(1 + peso)` lineal + ajuste ponderado por marca | **52,39** (52,40 con 50 folds) | _pendiente_ | ✅ mejor |
+| E06 | 23/11 | Abel | A, B, C | E03 | `verano_promo` + `log(1 + peso)` lineal + ajuste ponderado por marca | 52,39 (52,40 con 50 folds) | — | ✅ |
+| E07 | 23/11 | Abel | A | E06 | Mapa de decisiones: 78 alternativas del modelo, una a una. Solo cambia el margen (spline → raíz) | 52,37 | — | ✅ |
+| E08 | 23/11 | Abel | B | E07 | Búsqueda de hiperparámetros en 21 familias de modelos (656 configuraciones) | la mejor de otra familia: 52,41 | — | ❌ ninguna mejora |
+| E09 | 23/11 | Abel | A, B, C | E07 | Últimos recursos (22 pruebas). Se adopta la mezcla 80 % E07 + 20 % boosting aditivo | **52,33** | _pendiente_ | ✅ mejor |
+| E10 | 23/11 | Abel | C | E09 | Pruebas de que el 19,99 y el 27,72 de la web no son modelos | — | — | — |
 
 ## Referencias de la web (ranking público)
 
 | Fecha | Mejor resultado | Comentario |
 |---|---|---|
 | 22/11 | 19,99 (`test2`) | **No es alcanzable con `train.csv`** (E05). Un Random Forest evaluado sobre productos cuyo precio ya ha visto saca ≈ 21 (≈ 56 sobre productos nuevos): el 19,99 es lo que da un modelo que conoce las respuestas del test. No hay fugas entre train y test, y el suelo real de estos datos es ≈ 52,3. Además, el enunciado fija la nota máxima con los resultados de los **grupos**. |
-| 22/11 y 23/11 | 55,33 (`teste0`) | El mejor resultado de un grupo, y la referencia real (el ranking no ha cambiado entre el 22 y el 23). 55,38 el mejor con nombre de alumno; 55,81 la prueba del profesor (`test`). Es la zona de los modelos sin ajustar (E06). `tet44` (27,72) solo envió 5 ids. |
+| 22/11 y 23/11 | 55,33 (`teste0`) | El mejor resultado de un grupo, y la referencia real (el ranking no ha cambiado entre el 22 y el 23). 55,38 el mejor con nombre de alumno; 55,81 la prueba `test` (un único envío del 8 de octubre). Es la zona de los modelos sin ajustar (E06). `tet44` (27,72) solo envió 5 ids. |
+| 23/11 (tarde) | 19,99 (`test2`) y 27,72 (`tet44`) | **Explicados con el registro público de la web** (pestaña "Todos los envíos", E10). `test2`: **5.235 envíos automáticos** entre el 8 y el 20 de octubre; empieza en 55,2–55,4 y baja paso a paso usando la nota que devuelve la web. Está en la modalidad online: **no aparece en el ranking Presencial**. `tet44`: su 27,72 es un fichero de 5 ids; con los 2.000 saca 55,80. |
+| 23/11 (tarde) | 55,33 (`teste0`) | Sigue siendo el mejor resultado real, en el ranking Global y en el Presencial. Un envío nuevo hoy: 56,53. |
 
 ---
 
@@ -152,24 +159,139 @@ RMSE de CV = `validar()` de `src/utils.py` (5 folds × 3 repeticiones). Menos es
 | GLM de Poisson · red neuronal · LightGBM | +0,09 · +0,86 · +0,90 | peores |
 | Mezcla con 10–20 % de LightGBM | −0,03 | en el filo (30–34 de 50 folds): empate, no se usa |
 
-**Conclusión:** nuevo mejor modelo, a ≈ 0,1 del suelo (52,28). Es una única regresión lineal sobre `log(price)`, guardada como `mejor_modelo()` en `src/modelos.py`. Por la vía del modelo ya no queda margen que merezca la pena.
+**Conclusión:** nuevo mejor modelo, a ≈ 0,1 del suelo (52,28). Es una única regresión lineal sobre `log(price)` (hoy `modelo_e06()` en `src/modelos.py`). Por la vía del modelo ya no queda margen que merezca la pena.
 **En la web:** el valor absoluto depende de la muestra (entre ~47 y ~59 para el mismo modelo), pero en la misma muestra nuestro modelo queda 1,8 / 2,3 / 3,5 puntos por debajo de una regresión lineal, un LightGBM y un Random Forest sin ajustar. Si los envíos actuales (55,3–55,8) son de ese tipo, esperamos **en torno a 52–54**.
-**Submission:** `submissions/E06_regresion_log_ponderada.csv`, entrenado con todo train. _Pendiente de subir a la web._
+**Submission:** `submissions/E06_regresion_log_ponderada.csv`, entrenado con todo train. No se llegó a subir: lo sustituye el de E09.
+
+## E07 · Mapa de decisiones: todas las alternativas del modelo, una a una
+**Notebook:** `notebooks/E07_mapa_de_decisiones.ipynb` · tabla completa en `resultados/E07_mapa_de_decisiones.csv`
+**Hipótesis:** el modelo de E06 es una cadena de decisiones; puede que alguna no sea la mejor. Probamos **todas**, cada alternativa de una en una contra E06, con 50 folds.
+
+| Decisión | Alternativas probadas | Resultado (diferencia con E06) |
+|---|---|---|
+| Objetivo y vuelta a euros | precio directo, raíz, log sin corrección, smearing global / por gama / por categoría, corrección teórica, sin ponderar | todas peores (+0,01 a +1,87) o empate |
+| Quitar cada variable | las 13, una a una | todas aportan: peso +13,0 · margen +3,7 · envío +2,9 · categoría +2,3 · reviews, rating y descuento +0,7 a +0,9 · el resto, centésimas |
+| Categóricas | gama en vez de marca, las dos, `material` vacío → el más frecuente | empate (0,00) |
+| Forma del peso | kg, log, log(peso + 0,5), raíz, spline | peores (+0,06 a +58,5) |
+| Forma del envío | lineal, log, raíz, raíz con tope, cuadrado | peores o empate: el spline se queda |
+| Forma del margen | lineal, **raíz**, log(margen + 0,1), cuadrado | **raíz −0,026 (34/50)** · log −0,024 (35/50) |
+| Descuento, rating, reviews | log(1 − d), splines, sin log, raíz | empate o peor |
+| Splines | 3 a 12 nudos, grado 1 y 2, nudos en cuantiles | zigzag: 10 nudos −0,034 y 12 nudos −0,023; 4, 6, 8 y 9 nudos, peor |
+| Promoción | `is_promo`, estación × promo, verano × descuento | empate o peor |
+| Interacciones | 11 grupos (numéricas × categoría / gama / canal, pares de numéricas, categoría × gama / canal / estación...) | ninguna mejora; todas a la vez +0,32 |
+| Regularización | Ridge 1 / 10 / 100, Lasso, Huber | Ridge 10 −0,019 y Lasso 10⁻⁴ −0,020 con 5 nudos; con 3 nudos empeoran |
+
+**78 alternativas:** 44 empeoran, 27 empatan y 7 pasan la regla. Ninguna baja más de 4 centésimas.
+
+**La maldición del ganador (experimento).** Partimos train en dos mitades. Con la mitad A elegimos la alternativa con mejor CV y miramos qué mejora "promete"; después medimos la mejora real en la mitad B. En 10 particiones: **prometía −0,13 y dio +0,11** (9 de las 10 ganadoras quedaron peor que E06, y la ganadora es distinta casi cada vez). Probar variantes hasta que salga un número más bajo no acerca al objetivo: baja el número de la validación y sube el error real.
+
+**Decisión** (regla + folds nuevos + que tenga sentido):
+- **Margen con raíz cuadrada → sí.** Con folds nuevos es empate (−0,014, 28/50), pero simplifica el modelo (una variable en vez de un spline de siete coeficientes) y no sale peor en ninguna validación.
+- **10 y 12 nudos → no.** Zigzag sin explicación; es el tipo de ganadora que fallaba en el experimento.
+- **Lasso y Ridge → no.** Su mejora depende del número de nudos.
+
+**Conclusión:** 52,40 → **52,37** (E06 → E07: −0,026 con los folds de siempre, −0,014 con folds nuevos, −0,021 con 10 folds). El modelo queda guardado como `modelo_e07()`; el de E06 se conserva como `modelo_e06()`. Cada decisión del modelo queda comprobada contra sus alternativas.
+**Submission:** `submissions/E07_regresion_log_raiz_margen.csv`.
+
+## E08 · Todas las familias de modelos y sus hiperparámetros
+**Notebook:** `notebooks/E08_todas_las_familias.ipynb` · código de la búsqueda en `src/busqueda.py` · resultados en `resultados/busqueda/` (un CSV por familia)
+**Hipótesis:** quizá otra familia de modelos, bien ajustada, supera al modelo lineal.
+**Qué se hizo:** búsqueda aleatoria de hiperparámetros en **21 familias, 656 configuraciones**, todas con los mismos 5 folds. Dos vueltas: una amplia (18 familias) y otra dirigida a la zona que mejor funcionaba en la primera (3 familias).
+
+| Tipo de modelo | Familias | Mejor en la búsqueda (E07 en esos folds: 52,37) | En folds nuevos, frente a E07 |
+|---|---|---|---|
+| GLM (casi nuestro mismo modelo) | `glm_tweedie` | 52,41 | +0,08 |
+| Kernel | `kernel_ridge`, `kernel_ridge_fino`, `svr` | 52,45 | +0,14 a +0,18 |
+| Boosting sobre log o tweedie | LightGBM ×5, XGBoost ×3, CatBoost ×2, HistGradientBoosting | 52,56 (`xgboost_aditivo`, `catboost_log`) | +0,31 a +1,00 |
+| Boosting directo en euros | `lightgbm_euros` | 53,43 | +1,05 |
+| Red neuronal | `red_neuronal` | 52,82 | +0,50 |
+| Lineal + todas las interacciones (ElasticNet) | `interacciones_elasticnet` | 52,84 | +0,52 |
+| Bosques | `random_forest`, `extra_trees` | 55,15 | +2,7 y +3,4 |
+| Vecinos | `knn` | 57,84 | +5,4 |
+
+**Resultado:** **0 de 656** configuraciones mejoran al modelo de E07. En la comparación justa (el mejor de cada familia con 15 folds, 10 de ellos nuevos para la búsqueda), las 21 familias salen con veredicto "empeora".
+
+**Lo que enseña la búsqueda:**
+- En las cuatro librerías de boosting, **cuanto más pequeños los árboles, mejor**. Los mejores usan árboles de un solo corte, que no pueden combinar dos variables: es un modelo aditivo en `log(price)`, la estructura de nuestro modelo lineal. Con kernel pasa lo equivalente (gana el kernel más ancho, que es casi una recta).
+- Segunda vuelta, buscando solo en esa zona: LightGBM 52,85 → 52,61, XGBoost aditivo 52,56, kernel 52,47 → 52,45. Ninguna alcanza al modelo lineal.
+- El ganador de cada familia sale de media 0,05 peor en folds nuevos que en los de la búsqueda: otra vez la maldición del ganador.
+
+**Conclusión:** no es un problema de potencia del modelo ni de hiperparámetros. Los datos son aditivos en log y sin interacciones, y nuestro modelo ya tiene esa forma, con la curva de cada variable puesta a mano.
+
+## E09 · Últimos recursos y modelo final
+**Notebook:** `notebooks/E09_ultimos_recursos.ipynb` · tabla en `resultados/E09_ultimos_recursos.csv`
+**Hipótesis:** con el modelo (E07) y el resto de modelos (E08) agotados, queda lo que se puede cambiar alrededor.
+
+| Qué | Diferencia con E07 (15 folds) |
+|---|---|
+| Mezcla con el mejor de cada familia de E08 (peso elegido mirando) | boosting: −0,02 a −0,05 · GLM, kernel y SVM: 0,00 |
+| Stacking de los 22 modelos (pesos aprendidos en cada fold) | +0,05 |
+| Media de 6 variantes del modelo lineal · bagging · LightGBM con 5 semillas | −0,009 · +0,02 · +0,93 |
+| Entrenar sin los precios disparatados · recortándolos | +0,005 · −0,002 |
+| Calibrar las predicciones (constante, recta, límites) | nada que calibrar (la mejor constante es 1,000) |
+| Pesos "tipo test" (AUC de distinguir train y test: 0,545) | +0,002 |
+| Un modelo por categoría · gama · canal · estación · país | +0,48 · +0,18 · +0,05 · +0,16 · +0,26 |
+| Pseudo-etiquetas (usar los productos del test, sin precio) | 0,000 |
+| Boosting sobre los errores del modelo (25 · 100 · 400 árboles) | +0,01 · +0,04 · +0,16 |
+
+**La mezcla, examinada a fondo.** Es lo único que apuntaba a mejora (la misma que quedó en empate en E04 y E06). Candidata fijada de antemano: **80 % `modelo_e07()` + 20 % `boosting_aditivo()`** (el mejor boosting de E08 por sí solo: CatBoost sobre `log(price)` con árboles de un corte; solo saca 52,64).
+
+| Prueba | E07 → mezcla | Folds que gana |
+|---|---|---|
+| 50 folds de siempre | 52,374 → 52,334 (−0,040) | 34/50 → se queda |
+| 50 folds nuevos (semilla 3000) | 52,389 → 52,352 (−0,037) | 36/50 → se queda |
+| 20 mitades separadas (se entrena con media muestra y se evalúa en la otra) | 52,445 → 52,392 (−0,053) | 18/20 |
+| 50 folds no usados en ninguna decisión (semilla 9000) | 52,382 → 52,335 (−0,047) | 35/50 → se queda |
+| Con otros pesos (10 % a 30 %) | −0,03 a −0,04 | 33 a 38 de 50 |
+
+**Decisión:** se adopta la mezcla como `mejor_modelo()`. Pasa la regla, se mantiene con folds nuevos y con datos separados, no depende del peso exacto y tiene sentido (dos modelos aditivos construidos de forma distinta, uno con fórmulas suaves y otro a escalones, que se equivocan en sitios distintos). Todo lo demás se descarta.
+**Por qué ahora sí y en E06 no:** el boosting es mejor (52,6 en vez de 53,3) y la prueba, más dura. En mitades separadas, que es donde fallaban las falsas mejoras de E07, gana 18 de 20.
+**En su sitio:** son 4 centésimas de 52. No cambia nada visible en la web. `modelo_e07()` se conserva como la versión de un solo modelo.
+**Conclusión:** 52,37 → **52,33**. Lo que queda por debajo es ruido (suelo ≈ 52,3).
+**Submission:** `submissions/E09_modelo_final.csv` (mezcla). Alternativa de un solo modelo: `submissions/E07_regresion_log_raiz_margen.csv`. _Pendiente de subir a la web._
+
+## E10 · ¿Por qué no un 19 ni un 27? Las pruebas
+**Notebook:** `notebooks/E10_por_que_no_19.ipynb`
+**Pregunta:** en la web hay un 27,72 (`tet44`) y un 19,99 (`test2`). ¿Son modelos mejores que el nuestro?
+
+| Prueba | Resultado |
+|---|---|
+| **El registro público de la web** (pestaña "Todos los envíos": 5.254 envíos el 23/11) | **`tet44`:** su 27,72 es un fichero de **5 ids**. Diez minutos después envió ficheros con los 2.000: 55,80 y 56,42. **`test2`:** **5.235 envíos** entre el 8 y el 20 de octubre. Empieza en 55,2–55,4 (un modelo normal) y baja paso a paso hasta 19,99: en cada ciclo, de 3 a 5 ficheros de prueba enviados en el mismo segundo (≈ 55–58) y un fichero bueno un poco mejor que el anterior. Solo la última tarde, 61 pasos seguidos sin un retroceso. Modalidad online: no aparece en el ranking Presencial |
+| Nuestro modelo evaluado con pocos productos | Con 5 productos saca menos de 27,72 el 27 % de las veces (y menos de 19,99, el 10 %). Con 2.000, el mínimo de 4.000 muestras es 43,6 |
+| Productos ya vistos frente a productos nuevos | Random Forest: 21,0 sobre productos cuyo precio conoce, 55,9 sobre nuevos. Árbol y 1-NN: 0 y ≈ 80. Nuestro modelo: 52,0 y 52,3. Por debajo de 50 solo se llega conociendo los precios |
+| Variación explicada | El modelo explica el 56 %. Para un RMSE de 20 haría falta el 93,5 %. El resto es ruido normal (34 %) y 39 precios disparatados (10 %) |
+| Mundo simulado: fórmula conocida + el ruido real | La fórmula exacta saca 50,8 de media (entre 47,8 y 54,1) y no baja de 45 en ninguno de 500 mundos. La escalera de modelos es la misma que en los datos reales: nuestro modelo a una décima de la fórmula, LightGBM a 1,1 y Random Forest a 3,3 |
+
+**Conclusión:** ninguno de los dos números es un modelo. El 19,99 se consiguió corrigiendo las predicciones con la nota que devuelve la web, envío a envío; el 27,72, con 5 productos. En E05 habíamos deducido que el 19,99 solo podía salir conociendo los precios del test: el registro enseña cómo.
+**No vamos a hacer nada parecido:** es sacarle las respuestas al evaluador, queda registrado con nombre y hora en una pestaña pública y no deja nada que explicar en el vídeo.
+**La referencia real es 55,33** (`teste0`), en el ranking Global y en el Presencial.
+**Pendiente:** preguntar al profesor si `test2` y `tet44` cuentan para fijar la nota máxima.
 
 ---
 
 ## Qué queda
 
-1. **Subir `E06_regresion_log_ponderada.csv` a la web** (un solo envío) y apuntar aquí el RMSE.
-2. **Informe y vídeo** de cada uno. Los notebooks que hay que saber explicar: E00 (EDA), E03 (el modelo), E05 (por qué no se puede bajar más) y E06 (modelo final).
+1. **Subir `submissions/E09_modelo_final.csv` a la web** (un solo envío, para confirmar) y apuntar aquí el RMSE. Esperamos en torno a 52–54; el mejor resultado real es 55,33.
+2. **Preguntar al profesor** si `test2` (19,99) y `tet44` (27,72) cuentan para fijar la nota máxima. Las pruebas de que no son modelos están en E10 y cualquiera puede comprobarlas en la pestaña "Todos los envíos" de la web.
+3. **Informe y vídeo** de cada uno. Los notebooks que hay que saber explicar: E00 (EDA), E03 (el modelo), E05 (por qué no se puede bajar más), E07 (cómo se decide), E09 (modelo final) y E10 (el ranking).
 
-## Ideas ya probadas (para no repetirlas)
+## Mapa de lo probado (para no repetirlo)
 
-- **Interacciones** (peso × categoría, envío × canal, margen × marca…): la búsqueda de E05 las cubre todas. Solo existe verano × promoción.
-- **Quitar variables poco útiles** (`material`, `channel`…): empate o peor (E06).
-- **Ridge:** no es robusto (E06).
-- **Otros modelos:** GLM, red neuronal, LightGBM (E04, E06). En pruebas rápidas sin notebook: CatBoost (52,83 solo; su mezcla da las mismas −0,03 que LightGBM) y un LightGBM que parte de la predicción de un GLM equivalente al modelo lineal (sin mejora).
-- **Predecir los precios disparatados:** imposible con estas variables (E05).
-- **Mezclas:** −0,03 como mucho (E04, E06).
+| Qué se puede cambiar | Dónde está | Resultado |
+|---|---|---|
+| Variables, forma de cada una, objetivo, corrección, pesos, nudos, interacciones, regularización | E07 (78 alternativas) | Solo el margen con raíz. Lasso, Ridge y más nudos: no son robustos |
+| Familia de modelo e hiperparámetros | E08 (656 configuraciones, 21 familias) | Ninguna mejora al modelo lineal |
+| Mezclas, stacking, bagging, semillas | E04, E06, E09 | Solo la mezcla 80/20 con un boosting aditivo (−0,04) |
+| Precios disparatados: predecirlos, quitarlos, recortarlos | E05, E09 | Imposible predecirlos; quitarlos o recortarlos no cambia nada |
+| Calibrar o recortar las predicciones | E09 | Nada que calibrar |
+| Diferencias entre train y test (pesos) | E05, E09 | Casi indistinguibles (AUC 0,545); los pesos no cambian nada |
+| Un modelo por tipo de producto | E09 | Peor (+0,05 a +0,48) |
+| Pseudo-etiquetas | E09 | 0,000 |
+| Boosting sobre los errores del modelo | E05, E09 | Peor: en los errores no queda señal |
+| Fugas, ids, duplicados, reglas ocultas | E05 | Solo verano × promoción |
+| La forma de validar (más folds, folds nuevos, mitades separadas) | E07, E09 | Mismas conclusiones |
 
-Si alguien tiene una idea que **no** esté aquí, adelante: plantilla, `mejor_modelo()` como punto de partida y `comparar()` con 50 folds.
+**Lección de método (E07):** probando muchas variantes, la que mejor número da suele ser la que más suerte ha tenido. Un cambio solo vale si pasa la regla con 50 folds, se mantiene con folds nuevos y con datos separados, y tiene sentido.
+**La web no se usa para ajustar nada (E10).**
+
+Si alguien tiene una idea que **no** esté aquí, adelante: plantilla, `mejor_modelo()` como punto de partida y las tres comprobaciones.
