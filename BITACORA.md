@@ -23,6 +23,8 @@ RMSE de CV = `validar()` de `src/utils.py` (5 folds × 3 repeticiones). Menos es
 | E08 | 23/11 | Abel | B | E07 | Búsqueda de hiperparámetros en 21 familias de modelos (656 configuraciones) | la mejor de otra familia: 52,41 | — | ❌ ninguna mejora |
 | E09 | 23/11 | Abel | A, B, C | E07 | Últimos recursos (22 pruebas). Se adopta la mezcla 80 % E07 + 20 % boosting aditivo | **52,33** | _pendiente_ | ✅ mejor |
 | E10 | 23/11 | Abel | C | E09 | Pruebas de que el 19,99 y el 27,72 de la web no son modelos | — | — | — |
+| E11 | 24/11 | Guillermo | A, B, C | E09 | Reducir la varianza de estimación (5 hipótesis fijadas de antemano). El modelo no cambia | la mejor: 52,319 (E09: 52,321) | — | = empate |
+| E12 | 24/11 | Guillermo | B, C | E09 | TabICLv2 y EBM como parte de la mezcla. El modelo no cambia | 52,325 (TabICLv2) · 52,348 (EBM); E09: 52,321 | — | ❌ no baja |
 
 ## Referencias de la web (ranking público)
 
@@ -267,6 +269,44 @@ RMSE de CV = `validar()` de `src/utils.py` (5 folds × 3 repeticiones). Menos es
 **La referencia real es 55,33** (`teste0`), en el ranking Global y en el Presencial.
 **Pendiente:** preguntar al profesor si `test2` y `tet44` cuentan para fijar la nota máxima.
 
+## E11 · Reducir la varianza de estimación
+**Autor:** Guillermo · **Notebook:** `notebooks/E11_reducir_varianza.ipynb` · tabla de confirmación en `resultados/E11_reducir_varianza.csv`
+**Hipótesis:** no queda señal por encontrar (E05–E09), pero quizá los coeficientes se puedan estimar con menos error. Cinco formas, con su diseño y criterio escritos antes de ejecutar. Solo se compara con E09.
+**Cribado (15 folds, semilla 42; E09 = 52,321):**
+
+| Hipótesis | RMSE CV | Diferencia ± EE pareado | t | Folds | Decisión |
+|---|---|---|---|---|---|
+| H2 · boosting: media de 10 semillas | 52,319 | −0,003 ± 0,004 | 0,6 | 8/15 | pasa a confirmación |
+| H3 · splines penalizados (λ por GCV) | 52,360 | +0,039 ± 0,019 | −2,0 | 3/15 | ❌ |
+| H4 · marca hacia gama y material, país, estación y canal hacia 0 (REML) | 52,323 | +0,002 ± 0,013 | −0,2 | 9/15 | ❌ no baja |
+| H5 · nivel por gama con σ robusta y corrección global | 52,331 | +0,010 ± 0,009 | −1,1 | 4/15 | ❌ no baja |
+| H6 · media de los lineales supervivientes | — | — | — | — | no aplica: no sobrevive ninguno |
+
+**Confirmación de H2:**
+
+| Prueba | E09 → H2 | Gana |
+|---|---|---|
+| 50 folds (semilla 42) | 52,334 → 52,332 (−0,001; t = 0,4) | 26/50 → empate |
+| 50 folds nuevos (semilla 11000) | 52,328 → 52,323 (−0,005; t = 1,2) | 27/50 → empate |
+| 20 mitades separadas | +0,005 | 5/20 |
+
+**Conclusión:** ninguna mejora de forma fiable. **`mejor_modelo()` sigue siendo E09** y no hay submission nueva. Los coeficientes ya están bien medidos: reducir más su error no se nota. Las curvas más flexibles (H3) se ajustan al ruido.
+**Semillas gastadas:** 11000–11009 y mitades 17000–17009.
+**Sin probar en E11:** TabICLv2 y EBM, que necesitan instalar librerías (hechos en E12).
+
+## E12 · TabICLv2 y EBM
+**Autor:** Guillermo · **Notebook:** `notebooks/E12_tabicl_ebm.ipynb` · tabla en `resultados/E12_tabicl_ebm.csv`
+**Hipótesis:** otro estimador de la misma función, construido de otra forma, compensa errores al mezclarlo (como el boosting en E09). Diseño escrito antes de ejecutar.
+
+| Hipótesis (15 folds, semilla 42; E09 = 52,321) | Solo | Mezcla | Diferencia ± EE pareado | t | Folds | Decisión |
+|---|---|---|---|---|---|---|
+| H1 · 80 % E09 + 20 % TabICLv2 (modelo preentrenado) | 52,517 | 52,325 | +0,004 ± 0,018 | −0,2 | 7/15 | ❌ no baja (no concluyente) |
+| H2b · EBM en lugar del boosting del 20 % | 52,580 | 52,348 | +0,026 ± 0,019 | −1,4 | 3/15 | ❌ empeora |
+
+**Conclusión:** ninguna pasa la criba, así que no hubo confirmación. **`mejor_modelo()` sigue siendo E09.** TabICLv2, que no usa nuestra fórmula, se queda cerca pero por encima: otra señal de que no queda nada que aprender.
+**Para reproducirlo:** hacen falta tabicl 2.2.0, torch 2.15 (CPU) e interpret 0.7.8, que no están en `requirements.txt`. TabICLv2 tarda ≈ 55 min; sus predicciones están en `resultados/validacion/E12_tabicl_42.npz`.
+**Transparencia:** antes de fijar el diseño ya se había visto un fold exploratorio de TabICLv2 con otra configuración (57,00 frente a 56,76 de E09).
+
 ---
 
 ## Qué queda
@@ -289,6 +329,8 @@ RMSE de CV = `validar()` de `src/utils.py` (5 folds × 3 repeticiones). Menos es
 | Pseudo-etiquetas | E09 | 0,000 |
 | Boosting sobre los errores del modelo | E05, E09 | Peor: en los errores no queda señal |
 | Fugas, ids, duplicados, reglas ocultas | E05 | Solo verano × promoción |
+| Reducir la varianza: media de semillas del boosting, splines penalizados, contracción por grupos, nivel suave | E11 | Empate o peor |
+| TabICLv2 (preentrenado) y EBM | E12 | No bajan: +0,004 y +0,026 |
 | La forma de validar (más folds, folds nuevos, mitades separadas) | E07, E09 | Mismas conclusiones |
 
 **Lección de método (E07):** probando muchas variantes, la que mejor número da suele ser la que más suerte ha tenido. Un cambio solo vale si pasa la regla con 50 folds, se mantiene con folds nuevos y con datos separados, y tiene sentido.

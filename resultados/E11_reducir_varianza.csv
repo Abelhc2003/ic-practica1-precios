@@ -1,0 +1,4 @@
+hipótesis,prueba,E09,nuevo,diferencia,EE,t,gana,veredicto
+H2 boosting: media de 10 semillas,"50 folds, semilla 42",52.334,52.332,-0.0014,0.0038,0.38,26/50,EMPATE
+H2 boosting: media de 10 semillas,"50 folds, semilla 11000",52.328,52.323,-0.0045,0.0039,1.17,27/50,EMPATE
+H2 boosting: media de 10 semillas,20 mitades separadas,,,0.0052,,,5/20,
