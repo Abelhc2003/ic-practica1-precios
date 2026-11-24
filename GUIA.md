@@ -32,7 +32,7 @@ Esta guía explica, sin dar nada por sabido, **qué hace el modelo, cómo se mid
 - Resultado: **RMSE 52,34** (E16, el modelo de la entrega; empata con los 52,33 de E09). Decir siempre el precio medio daría 78,67; los modelos sin ajustar, 54–56.
 - **E16 es la misma idea que E09 con una fórmula más sencilla** (apartado 5.7). Los números de esta guía que salen de E09 son casi iguales en E16.
 - **No se puede bajar de ≈ 52,3.** El precio de cada producto tiene una parte de azar que no depende de ninguna columna, y ese azar por sí solo ya supone ese error.
-- Lo hemos comprobado de todas las formas: 78 alternativas del modelo, 656 configuraciones de 21 tipos de modelo y 22 pruebas más. Todo choca en el mismo sitio.
+- Lo hemos comprobado de todas las formas: 78 alternativas del modelo, 656 configuraciones de 21 tipos de modelo, 22 pruebas más y otras siete búsquedas (E11–E17). Todo choca en el mismo sitio.
 - El **19,99** y el **27,72** que aparecen en la web **no son modelos**: uno se consiguió con 5.235 envíos automáticos ajustando contra la nota de la web, y el otro con un fichero de solo 5 productos.
 - El mejor resultado real de la web es **55,33** y nuestro envío de E16 sacó **55,41**. La diferencia cabe dentro del azar (apartado 11).
 - Lo que queda: confirmar con el profesor cómo se fija la nota máxima, el informe y el vídeo.
@@ -541,3 +541,5 @@ Para el vídeo, los notebooks imprescindibles son E00, E03, E05, E07, E09, E10 y
 | `src/formula_limpia.py` | La fórmula de E16 |
 | `submissions/E16_formula_limpia.csv` | **El fichero de la entrega** |
 | `submissions/E09_modelo_final.csv` | El mejor en validación cruzada |
+| `informe/` | El informe de la entrega de cada alumno (de momento, el borrador de Guillermo) |
+| `docs/` | El enunciado, los temas de la asignatura, los libros y los artículos |

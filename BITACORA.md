@@ -21,7 +21,7 @@ RMSE de CV = `validar()` de `src/utils.py` (5 folds × 3 repeticiones). Menos es
 | E06 | 23/11 | Abel | A, B, C | E03 | `verano_promo` + `log(1 + peso)` lineal + ajuste ponderado por marca | 52,39 (52,40 con 50 folds) | — | ✅ |
 | E07 | 23/11 | Abel | A | E06 | Mapa de decisiones: 78 alternativas del modelo, una a una. Solo cambia el margen (spline → raíz) | 52,37 | — | ✅ |
 | E08 | 23/11 | Abel | B | E07 | Búsqueda de hiperparámetros en 21 familias de modelos (656 configuraciones) | la mejor de otra familia: 52,41 | — | ❌ ninguna mejora |
-| E09 | 23/11 | Abel | A, B, C | E07 | Últimos recursos (22 pruebas). Se adopta la mezcla 80 % E07 + 20 % boosting aditivo | **52,33** | _pendiente_ | ✅ mejor |
+| E09 | 23/11 | Abel | A, B, C | E07 | Últimos recursos (22 pruebas). Se adopta la mezcla 80 % E07 + 20 % boosting aditivo | **52,33** | no consta | ✅ mejor |
 | E10 | 23/11 | Abel | C | E09 | Pruebas de que el 19,99 y el 27,72 de la web no son modelos | — | — | — |
 | E11 | 24/11 | Guillermo | A, B, C | E09 | Reducir la varianza de estimación (5 hipótesis fijadas de antemano). El modelo no cambia | la mejor: 52,319 (E09: 52,321) | — | = empate |
 | E12 | 24/11 | Guillermo | B, C | E09 | TabICLv2 y EBM como parte de la mezcla. El modelo no cambia | 52,325 (TabICLv2) · 52,348 (EBM); E09: 52,321 | — | ❌ no baja |
@@ -342,6 +342,7 @@ RMSE de CV = `validar()` de `src/utils.py` (5 folds × 3 repeticiones). Menos es
 | F3 (fija) · 60 % media de 150 + 40 % media de los 22 del banco | 52,352 | +0,031 ± 0,037 | −0,8 |
 
 **Conclusión:** ni la mejor de 3.649, con la ventaja de haberla elegido mirando, se distingue de E09. No se adopta nada. **`mejor_modelo()` sigue siendo E09.**
+**CSV:** el que se subió a la web (55,465) se generó con un script temporal que no se conserva, así que no se puede volver a generar. Se ha borrado de `submissions/` y queda en el historial de Git (`5a05a11`).
 **Aviso sobre el control de suerte** (elegir con media muestra y medir en la otra: promete −0,096, da +0,182, 0/200): no son 200 pruebas independientes. Las mitades suman los mismos 8.000 productos, así que el resultado es en buena parte forzoso. No se usa como evidencia.
 
 ## E15 · E09 mezclado con las vías de E13
@@ -405,6 +406,7 @@ Con las formas elegidas dentro de cada entrenamiento, A sobre E09 en puntuación
 **Conclusión:** no hay mejora demostrada y `mejor_modelo()` **sigue siendo E09**. A queda como propuesta al grupo: `submissions/E17_modelo_final.csv` (1,43 € de diferencia media con E09). **Es el último experimento de modelo.**
 **Decisión posterior a los resultados (24/11):** se prepara también C, la media de los CSV de E09 y A (`submissions/E17_mezcla_C.csv`, sin entrenar nada), por ser la más equilibrada: empate en euros, t = 3,5 en puntuación logarítmica y 31 de 31 mercados parecidos. La regla elegía A, así que escoger C es una decisión a posteriori. `mejor_modelo()` sigue siendo E09 mientras no lo decida el grupo.
 **Decisión final (24/11):** se entrega **E16** (`submissions/E16_formula_limpia.csv`), comunicada por Guillermo y pendiente de que Abel y el resto del grupo la confirmen. Motivos: empata con E09 en validación (+0,009 ± 0,029), la parte lineal tiene 21 coeficientes en vez de 35 y se explica mejor. **Lo que hay que decir con claridad:** la regla del grupo, con un empate, no cambia el modelo; la regla de E17 elegía A; y la decisión se tomó después de conocer la nota de E16 en la web (55,405), así que no se puede afirmar que la web no influyera. Ningún parámetro se ajustó con la web. `mejor_modelo()` se queda en E09 para poder reproducir E11–E17.
+**Limpieza (24/11):** los CSV de A (`E17_modelo_final.csv`), de C (`E17_mezcla_C.csv`) y de E14 se han borrado de `submissions/` porque no se usan; quedan en el historial de Git (`5a05a11`). A se regenera ejecutando el notebook de E17 y C es la media de A y E09.
 **Corrección del notebook de E17 (24/11):** decía que en la simulación se hace «la misma» validación que con los datos reales; es una repetición de 5 folds frente a diez.
 **Semillas gastadas:** 18000–18009; mitades 47000–47009; simulación 2000000+ y 5000000+.
 

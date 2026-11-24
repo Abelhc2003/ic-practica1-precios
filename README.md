@@ -32,7 +32,7 @@ Ingeniería del Conocimiento · UCAM · Grado en Ingeniería Informática · Mod
 
 **E15 y E16 (24/11):** mezclar E09 con las vías de E13 no mejora. E16 identifica la fórmula por verosimilitud (21 coeficientes en vez de 35; 5.230 contrastes y ninguna regla oculta): empata con E09 en validación y queda más cerca del precio verdadero en 8 de 8 mundos simulados (0,004–0,029), aunque E17 lo matiza. Es el modelo de la entrega: `submissions/E16_formula_limpia.csv`.
 
-**E17 (24/11), último experimento de modelo:** con puntuación logarítmica, simulación y calibración de la CV, la regla fijada de antemano elige la fórmula limpia sin boosting, pero solo «por principio» (t = 1,9) y en euros sale +0,055 ± 0,051. No hay mejora demostrada. Candidatos: `submissions/E17_modelo_final.csv` (A) y `submissions/E17_mezcla_C.csv` (C). La CV en euros casi no informa de cuál es mejor entre modelos que difieren en centésimas (correlación con la verdad 0,02–0,15).
+**E17 (24/11), último experimento de modelo:** con puntuación logarítmica, simulación y calibración de la CV, la regla fijada de antemano elige la fórmula limpia sin boosting, pero solo «por principio» (t = 1,9) y en euros sale +0,055 ± 0,051. No hay mejora demostrada. Los candidatos A y C no se usan y sus CSV se han borrado. La CV en euros casi no informa de cuál es mejor entre modelos que difieren en centésimas (correlación con la verdad 0,02–0,15).
 
 **Decisión (24/11):** se entrega **E16**. Empata con E09 en validación (+0,009 ± 0,029), su parte lineal tiene 21 coeficientes en vez de 35 y se explica mejor. `mejor_modelo()` sigue siendo E09 para poder reproducir los notebooks. Detalles y límites en `BITACORA.md` (E17, «Decisión final»).
 
@@ -95,14 +95,14 @@ notebooks/
   E06_modelo_al_limite.ipynb    variable verano_promo y ajuste ponderado
   E07_mapa_de_decisiones.ipynb  todas las alternativas del modelo, una a una (mejor modelo individual)
   E08_todas_las_familias.ipynb  búsqueda de hiperparámetros en 21 familias de modelos
-  E09_ultimos_recursos.ipynb    mezclas, precios disparatados, calibración... (MEJOR ACTUAL) y submission final
+  E09_ultimos_recursos.ipynb    mezclas, precios disparatados, calibración... (MEJOR EN CV, empatado con E16)
   E10_por_que_no_19.ipynb       pruebas de que el 19,99 y el 27,72 de la web no son modelos
   E11_reducir_varianza.ipynb    semillas, splines penalizados, contracción por grupos y nivel suave (no mejora)
   E12_tabicl_ebm.ipynb          TabICLv2 y EBM en la mezcla (no mejora; necesita librerías aparte)
   E13_vias_independientes.ipynb seis vías desde cero, sin E09 (no mejora; redescubre la fórmula)
   E14_fuerza_bruta.ipynb        3.649 combinaciones de valores, medias y mezclas (empate)
   E15_mezcla_vias.ipynb         E09 mezclado con las vías de E13 (empate)
-  E16_formula_por_verosimilitud.ipynb  la fórmula por verosimilitud, reglas ocultas y simulación (empate en CV)
+  E16_formula_por_verosimilitud.ipynb  la fórmula por verosimilitud, reglas ocultas y simulación (MODELO DE LA ENTREGA)
   E17_modelo_final.ipynb        elegir el modelo final: puntuación logarítmica, simulación y calibración (sin mejora demostrada)
   plantilla.ipynb       copiar esta para cada experimento nuevo
   EXX_....ipynb         un notebook por experimento
@@ -113,7 +113,9 @@ src/busqueda.py         búsqueda de hiperparámetros por familias (E08): espaci
 resultados/             resultados guardados de los experimentos largos, para no tener que repetirlos
   busqueda/             un CSV por familia con todas las configuraciones probadas (E08)
   validacion/           predicciones de validación del mejor modelo de cada familia (E08, las usa E09)
-submissions/            los CSV generados (id,prediction)
+submissions/            predicciones (id,prediction) de los modelos del grupo. La de la entrega es E16_formula_limpia.csv;
+                        las demás son versiones anteriores (algunos notebooks las leen para comparar)
+informe/                informe de la entrega de cada alumno (de momento, el borrador de Guillermo y su CSV, idéntico a E16)
 BITACORA.md             registro de experimentos
 GUIA.md                 la práctica explicada desde cero: para estudiarla y preparar el vídeo
 requirements.txt        librerías necesarias
@@ -221,7 +223,7 @@ Reglas:
 ## 9. Entregables (según el enunciado, por cada alumno)
 
 - [ ] `submission_NombreAlumno.csv` con columnas `id,prediction` (2.000 filas)
-- [ ] Informe en notebook (`.ipynb`) con portada (nombre + URL del vídeo), resumen, EDA, preprocesado, modelo y rendimiento en validación, dificultades y mejoras futuras
+- [ ] Informe en notebook (`.ipynb`; el de Guillermo, en borrador, está en `informe/`) con portada (nombre + URL del vídeo), resumen, EDA, preprocesado, modelo y rendimiento en validación, dificultades y mejoras futuras
 - [ ] Vídeo de máx. 10 min en YouTube (oculto): EDA, preprocesado, entrenamiento y validación, resultados y generación del CSV
 
 Evaluación: 80 % RMSE en el test oculto (57 → 5; el mejor de todos los grupos → 10) · 20 % vídeo.
